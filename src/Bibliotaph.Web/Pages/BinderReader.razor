@@ -1,5 +1,6 @@
 @page "/binders/{Id:long}"
 @implements IAsyncDisposable
+@inject Player Player
 @inject BindersClient BindersApi
 @inject NavigationManager Navigation
 @inject Pins Pins
@@ -114,6 +115,10 @@ else
             </nav>
 
             <div class="bt-binderreaderview">
+                @{
+                    // A binder's music plays under the page in hand rather than taking its place, so the map stays up while it plays.
+                    var shown = Shown ?? current;
+                }
                 @if (current is null)
                 {
                     <EmptyState Title="This binder has nothing in it yet." Message="Add books and pages to it from your library, or use Add to binder in the reader."
@@ -134,8 +139,8 @@ else
                 }
                 else
                 {
-                    <ReaderView @ref="_reader" EntryId="current.EntryId" Item="current.Id" Page="current.Id == Item ? Page : null" InBinder="true" PlaceChanged="PlaceChanged"
-                                NotesChanged="NotesChanged" ItemMoved="LoadAsync" />
+                    <ReaderView @ref="_reader" EntryId="shown!.EntryId" Item="shown.Id" Page="shown.Id == Item ? Page : null" InBinder="true" PlaceChanged="PlaceChanged"
+                                NotesChanged="NotesChanged" ItemMoved="LoadAsync" PlayInstead="() => PlayMusicAsync(shown)" />
                 }
             </div>
 
@@ -270,13 +275,39 @@ else
 
     Task RetryAsync() => LoadAsync();
 
+    /// <summary>What the reader shows while a track in the binder plays under it: the page that was in hand.</summary>
+    BinderItem? _underMusic;
+
+    BinderItem? Shown => Current is { Cover.Plays: true } && _underMusic is { } kept && Items.Any(i => i.Id == kept.Id) ? kept : Current;
+
     void Open(BinderItem item)
     {
         if (item.Id == Current?.Id) return;
+        if (item.Cover is { Plays: true } track && Shown is { Cover.Plays: false, CanOpen: true } inHand)
+        {
+            _underMusic = inHand;
+            _ = PlayMusicAsync(item);
+        }
+        else if (item.Cover is not { Plays: true }) _underMusic = null;
         _place = null;
         _bookNotes = null;
         Navigation.NavigateTo(Url(item.Id), replace: true);
     }
+
+    /// <summary>
+    /// The binder's music as one queue, so Next and Previous in the player step through its songs: each track, and each
+    /// album's tracks, in the binder's order, playing from <paramref name="from"/>.
+    /// </summary>
+    Task PlayMusicAsync(BinderItem from)
+    {
+        var songs = Items.Where(i => i.Id == from.Id || i is { CanOpen: true, OnlineLink: null, Cover.Plays: true }).ToList();
+        var items = songs.Select(i => (i.Cover?.EntryId ?? i.EntryId, PlayedFrom(i))).ToList();
+        return Player.PlayAsync(items, _page?.Title, songs.FindIndex(i => i.Id == from.Id));
+    }
+
+    // A file in an album on a card of its own plays from that file, as the card does.
+    static long? PlayedFrom(BinderItem item) =>
+        item.Cover is { } card && card.Id != card.EntryId.ToString(System.Globalization.CultureInfo.InvariantCulture) && card.DocumentId > 0 ? card.DocumentId : null;
 
     /// <summary>The binder at an item, and the page in view there, in this window or a window of its own.</summary>
     string Url(long? item, int? page = null, bool? popout = null)
