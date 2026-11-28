@@ -11,7 +11,7 @@ namespace Bibliotaph.Presentation.ViewModels;
 /// <summary>
 /// Sessions: every session pack as a card, in groups, each by title: the upcoming ones, then those kept at hand during
 /// games, then those without a date, then Earlier ones (date passed), folded. A card opens the pack's page; New session
-/// makes one and opens it.
+/// makes one and opens it. A card's right-click menu opens, edits, duplicates or deletes its binder.
 /// </summary>
 public sealed partial class SessionsViewModel(SessionActions actions, SessionPages sessionPages, LibraryPages pages, ILogger<SessionsViewModel> log)
     : PageViewModel
@@ -122,6 +122,21 @@ public sealed partial class SessionsViewModel(SessionActions actions, SessionPag
 
     [RelayCommand]
     void OpenSession(SessionCardViewModel card) => sessionPages.Open(card.Id);
+
+    /// <summary>A card's Edit binder: its list page, to arrange its items and write its notes.</summary>
+    [RelayCommand]
+    void EditSession(SessionCardViewModel card) => sessionPages.Edit(card.Id);
+
+    /// <summary>A card's Duplicate: the copy, without a date, joins the page rather than opening, as more may follow.</summary>
+    [RelayCommand]
+    async Task DuplicateSession(SessionCardViewModel card) => await Actions.DuplicateAsync(card.Pack);
+
+    /// <summary>A card's Delete binder… or the Delete key on it: once the user says yes, the note here says so, with Undo.</summary>
+    [RelayCommand]
+    async Task DeleteSession(SessionCardViewModel card)
+    {
+        if (await Actions.ConfirmDeleteAsync(card.Pack) is { } deleted) Actions.ShowDeleted(deleted);
+    }
 
     [RelayCommand]
     void ToggleEarlier() => ShowEarlier = !ShowEarlier;

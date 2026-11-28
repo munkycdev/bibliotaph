@@ -87,6 +87,8 @@ Opening a binder shows its items on the left, the reader in the middle and its n
 
 A binder marked **Keep at hand** holds rules and references; from any other binder, **At hand** opens its pages in a separate window. Binders are for the game master's own use, not a display for players.
 
+A binder card's right-click menu (or the menu key) has **Open**, **Edit binder**, **Duplicate** and **Delete binder…**, on Windows, the web and the Mac; on Windows and the web, **Delete** on a focused card does the same. Deleting asks first, naming how many items go with the binder, and then offers **Undo**. The binder's items, labels and notes go; its books and their files are never touched. A deleted binder is deleted on every device the library syncs with, and doesn't come back.
+
 ## Cataloguing
 
 ### What Bibliotaph records

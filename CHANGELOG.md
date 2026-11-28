@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **New: delete a binder from its card.** Right-click a binder on the Binders page (Control-click on a Mac) for **Open**,
+  **Edit binder**, **Duplicate** and **Delete binder…**, or press **Delete** on it (Windows and web). Deleting now asks first, here and on
+  the Edit binder page, and **Undo** still brings it back. The books and their files are never touched.
+
 ## 1.6 · 9 November 2026
 
 New in 1.6.1472 (28 November 2026):

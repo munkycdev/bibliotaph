@@ -69,6 +69,13 @@ public abstract partial class ApiTests
             Assert.Equal(["Rules"], list.AtHand.Select(c => c.Title));
             Assert.Empty(list.Earlier);
             Assert.Equal(("2 items", "At hand · any system", 2), (list.Upcoming[0].Count, list.AtHand[0].Date, list.Upcoming[0].Covers.Count));
+            // Delete binder… asks the Windows app's question, naming what goes and that the books stay.
+            Assert.Equal("Delete Harbor night?", list.Upcoming[0].DeleteHeading);
+            Assert.Equal("The binder and its 2 items go, with their labels and notes. Your books and their files aren't touched, and Undo brings the binder back.",
+                list.Upcoming[0].DeleteMessage);
+            Assert.StartsWith("The binder and its notes go.", list.AtHand[0].DeleteMessage, StringComparison.Ordinal);
+            Assert.Equal(list.Upcoming[0].DeleteMessage, withSection.DeleteMessage);
+            Assert.Equal("Delete Harbor night?", withSection.DeleteHeading);
             Assert.Equal(["Harbor night"], later!.Earlier.Select(c => c.Title));
             Assert.Equal("Show earlier binders (1)", later.ShowEarlier);
             Assert.Equal("Any game system", list.Systems[0].Label);

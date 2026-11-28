@@ -1,6 +1,7 @@
 @* .bt-dialog: the dialog over the page for binders: a title and an optional date,
-   or kept at hand for a game system (New binder, Edit title and date); a section's name; or every binder
-   to pick from, narrowed as you type. Esc, Cancel or a click outside closes it. *@
+   or kept at hand for a game system (New binder, Edit title and date); a section's name; every binder
+   to pick from, narrowed as you type; or the question before a binder is deleted, its Delete focused so Enter
+   answers it as on Windows. Esc, Cancel or a click outside closes it. *@
 @implements IDisposable
 @inject BinderDialogs Dialogs
 
@@ -15,7 +16,15 @@
             </div>
             <button class="bt-icon" title="Close (Esc)" aria-label="Close" @onclick="Cancel"><Icon Name="X" /></button>
         </div>
-        @if (dialog.Kind == BinderDialogKind.Pick)
+        @if (dialog.Kind == BinderDialogKind.Confirm)
+        {
+            <div class="bt-small bt-dialogintro">@dialog.Message</div>
+            <div class="bt-boxactions end bt-dialogactions">
+                <button class="bt-button" @onclick="Cancel">Cancel</button>
+                <button class="bt-button primary" @onclick="() => Dialogs.Close(true)" @ref="_first">@dialog.ActionText</button>
+            </div>
+        }
+        else if (dialog.Kind == BinderDialogKind.Pick)
         {
             <input class="bt-input bt-dialogfilter" aria-label="Find a binder" title="Type part of a binder's title" @bind="_filter" @bind:event="oninput"
                    @onkeydown="FilterKeyDown" @ref="_first" />

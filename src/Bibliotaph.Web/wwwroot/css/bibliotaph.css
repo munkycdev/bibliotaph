@@ -1151,6 +1151,7 @@ html:has(.bt-stickybar){scroll-padding-top:72px}
 .bt-book,.bt-listitem{position:relative}
 .bt-menu.bt-cardmenu{top:34px;left:8px;right:auto}
 .bt-listitem .bt-menu.bt-cardmenu{top:70%;left:48px}
+.bt-bindertile{position:relative}
 .bt-cardmenu .bt-menuitem svg{flex-shrink:0;color:var(--bt-muted)}
 .bt-menuback-item{justify-content:flex-start;gap:6px;color:var(--bt-muted);border-bottom:1px solid var(--bt-line);border-radius:4px 4px 0 0;margin-bottom:3px}
 a.bt-menuitem{text-decoration:none}

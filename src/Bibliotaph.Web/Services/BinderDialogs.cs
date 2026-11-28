@@ -12,6 +12,9 @@ public enum BinderDialogKind
 
     /// <summary>Which binder, from all of them: Add to another binder.</summary>
     Pick,
+
+    /// <summary>A question before a step that takes something away, its button naming the step: Delete binder.</summary>
+    Confirm,
 }
 
 /// <summary>A dialog to show, with what it starts with.</summary>
@@ -19,11 +22,14 @@ public sealed record BinderDialogRequest(BinderDialogKind Kind, string Heading, 
     IReadOnlyList<BinderChoice> Choices)
 {
     public string Eyebrow => Kind == BinderDialogKind.Section ? "SECTION" : "BINDER";
+
+    /// <summary>What a question says under its heading.</summary>
+    public string Message { get; init; } = "";
 }
 
 /// <summary>
 /// The dialog over a page for binders: naming a binder (New binder, Edit title
-/// and date), naming a section, or picking a binder. A page awaits the answer; the shell draws the dialog.
+/// and date), naming a section, picking a binder, or asking before one is deleted. A page awaits the answer; the shell draws the dialog.
 /// </summary>
 public sealed class BinderDialogs
 {
@@ -45,6 +51,10 @@ public sealed class BinderDialogs
     /// <summary>Which binder, from <paramref name="choices"/>; null when cancelled.</summary>
     public async Task<BinderChoice?> PickAsync(string heading, IReadOnlyList<BinderChoice> choices) =>
         await OpenAsync(new BinderDialogRequest(BinderDialogKind.Pick, heading, "", new BinderEdit("", null, false, null), [], choices)) as BinderChoice;
+
+    /// <summary>A question such as "Delete The midnight bell?", answered with its <paramref name="actionText"/> button; true to go ahead.</summary>
+    public async Task<bool> ConfirmAsync(string heading, string message, string actionText) =>
+        await OpenAsync(new BinderDialogRequest(BinderDialogKind.Confirm, heading, actionText, new BinderEdit("", null, false, null), [], []) { Message = message }) is true;
 
     /// <summary>What the dialog closed with: a binder's title and date, a choice, or null for Cancel and Esc.</summary>
     public void Close(object? answer)

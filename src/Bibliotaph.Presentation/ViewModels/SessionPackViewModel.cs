@@ -361,13 +361,13 @@ public sealed partial class SessionPackViewModel : PageViewModel
         if (Pack is { } pack && await Actions.DuplicateAsync(pack) is { } copy) _sessionPages.Open(copy.Id);
     }
 
-    /// <summary>Delete: back to Sessions, which says so, with Undo. The books stay.</summary>
+    /// <summary>Delete, once the user says yes: back to Binders, which says so, with Undo. The books stay.</summary>
     [RelayCommand]
     async Task Delete()
     {
         if (Pack is not { } pack) return;
         if (_notesDirty) await SaveNotesAsync();
-        if (await Actions.DeleteAsync(pack) is not { } deleted) return;
+        if (await Actions.ConfirmDeleteAsync(pack) is not { } deleted) return;
         _sessionPages.OpenList();
         if (_navigation.Current is SessionsViewModel sessions) sessions.ShowDeleted(deleted);
     }
