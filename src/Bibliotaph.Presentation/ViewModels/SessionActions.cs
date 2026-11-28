@@ -13,7 +13,8 @@ namespace Bibliotaph.Presentation.ViewModels;
 /// Undo where there is something to undo, until the next change or until the page is left. One per page; the page
 /// shows <see cref="Dialog"/> over itself.
 /// </summary>
-public sealed partial class SessionActions(SessionsService sessions, SessionDirectory directory, ILogger<SessionActions> log) : ObservableObject
+public sealed partial class SessionActions(SessionsService sessions, SessionDirectory directory, IUserPrompts prompts, ILogger<SessionActions> log)
+    : ObservableObject
 {
     /// <summary>Naming a pack or a section, picking a pack, or Add pages…, while it is open over the page.</summary>
     [ObservableProperty]
@@ -188,6 +189,15 @@ public sealed partial class SessionActions(SessionsService sessions, SessionDire
         if (deleted is not null) await FinishAsync(null, null);
         return deleted;
     }
+
+    /// <summary>
+    /// Delete binder…, from its card's menu or its list page: asked first, as it takes the binder's items, labels and
+    /// notes with it. Null when the user said no or it failed.
+    /// </summary>
+    public Task<SessionPackSnapshot?> ConfirmDeleteAsync(SessionPackInfo pack) =>
+        prompts.ConfirmRemoval(BinderText.DeleteMessage(pack.ItemCount), BinderText.DeleteHeading(pack.Title), BinderText.DeleteAction)
+            ? DeleteAsync(pack)
+            : Task.FromResult<SessionPackSnapshot?>(null);
 
     /// <summary>The note after a delete, on the page shown after it, with Undo bringing the pack back.</summary>
     public void ShowDeleted(SessionPackSnapshot deleted) =>

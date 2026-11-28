@@ -66,11 +66,21 @@ Pick one and the page opens in a window of its own, so the binder and page you'r
 - Each item has a label (blank shows the book's title) and a note.
 - An item of pages from a book in a Nornis world has **Send to Nornis** in its menu, to file
   those pages as an excerpt there: see [Sending pages to Nornis](nornis.md#sending-pages-to-nornis).
-- **Duplicate** copies the binder (without its date) to start a similar one; **Delete** removes it, with **Undo**. The
-  books stay in your library either way.
+- **Duplicate** copies the binder (without its date) to start a similar one; **Delete** removes it, after asking, with
+  **Undo**. The books stay in your library either way.
 - **Show these books in the Library** shows just this binder's books; **Find resources** opens the Library to find
   more.
 - **Done** goes back to the reader.
+
+## Delete a binder
+
+On the **Binders** page, right-click a binder's card (on a Mac, Control-click it) and choose **Delete binder…**. The
+same menu has **Open**, **Edit binder** and **Duplicate**. On Windows and the web, **Delete** on a card you've tabbed to
+does the same, and so does the trash button on the **Edit binder** page everywhere.
+
+Bibliotaph asks first, saying how many items go with the binder. Its items, labels and notes go; your books and their
+files are never touched. Changed your mind? **Undo** in the note that follows brings the binder back. A binder you
+delete is deleted on your other PCs and the web too.
 
 ## When a book changes
 

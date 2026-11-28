@@ -1,7 +1,14 @@
 namespace Bibliotaph.Api.Contracts;
 
 /// <summary>A binder's card, on the Binders page and Home: its title, date (or "At hand · …"), item count and the covers of its first two books.</summary>
-public sealed record BinderCard(long Id, string Title, string Date, string Count, IReadOnlyList<BookCard> Covers);
+public sealed record BinderCard(long Id, string Title, string Date, string Count, IReadOnlyList<BookCard> Covers)
+{
+    /// <summary>What Delete binder… asks, "Delete The midnight bell?".</summary>
+    public string DeleteHeading { get; init; } = "";
+
+    /// <summary>What deleting it takes with it, and that its books and files stay.</summary>
+    public string DeleteMessage { get; init; } = "";
+}
 
 /// <summary>
 /// The Binders page's groups, each by title: upcoming, kept at hand, without a date, and earlier ones, with the words
@@ -22,6 +29,12 @@ public sealed record BinderPage(long Id, string Title, string Eyebrow, string Co
 {
     /// <summary>Some other binder is kept at hand, so its reader shows At hand.</summary>
     public bool HasAtHand { get; init; }
+
+    /// <summary>What Delete binder asks, "Delete The midnight bell?".</summary>
+    public string DeleteHeading { get; init; } = "";
+
+    /// <summary>What deleting it takes with it, and that its books and files stay.</summary>
+    public string DeleteMessage { get; init; } = "";
 }
 
 /// <summary>At hand, in a binder's reader: the other binders kept at hand, grouped by game system, each with its pages.</summary>

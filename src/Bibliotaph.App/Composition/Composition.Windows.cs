@@ -47,7 +47,15 @@ static partial class Composition
         services.AddSingleton<ThemeService>();
         services.AddSingleton<IThemeService>(sp => sp.GetRequiredService<ThemeService>());
         services.AddSingleton<IFilePicker, WindowsFilePicker>();
-        services.AddSingleton<IUserPrompts, WpfUserPrompts>();
+        if (smokeTest)
+        {
+            services.AddSingleton<SmokeUserPrompts>();
+            services.AddSingleton<IUserPrompts>(sp => sp.GetRequiredService<SmokeUserPrompts>());
+        }
+        else
+        {
+            services.AddSingleton<IUserPrompts, WpfUserPrompts>();
+        }
         services.AddSingleton<IClipboard, WpfClipboard>();
         services.AddSingleton<IDesktopShell, WindowsDesktopShell>();
         if (smokeTest)

@@ -91,6 +91,16 @@ public static class BinderText
 
     public static string Deleted(string title) => $"Deleted {title}. Its books are still in your library.";
 
+    /// <summary>The question before a binder is deleted: "Delete The midnight bell?".</summary>
+    public static string DeleteHeading(string title) => $"Delete {title}?";
+
+    /// <summary>What deleting a binder takes with it, and what it leaves.</summary>
+    public static string DeleteMessage(int items) =>
+        (items == 0 ? "The binder and its notes go." : $"The binder and its {CountLabel(items)} go, with their labels and notes.")
+        + " Your books and their files aren't touched, and Undo brings the binder back.";
+
+    public const string DeleteAction = "Delete";
+
     public const string DateProblem = "That isn't a date Bibliotaph can read, such as 17/10/2026.";
 
     /// <summary>"Move to Maps", or "Move to Before the first section".</summary>
