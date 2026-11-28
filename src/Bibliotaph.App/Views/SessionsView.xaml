@@ -14,8 +14,30 @@
   </UserControl.InputBindings>
 
   <UserControl.Resources>
+    <!-- Here a card has a menu, from a right-click or the menu key, and Delete asks to delete its binder; Home's cards only open. -->
+    <DataTemplate x:Key="BinderCard" DataType="{x:Type vm:SessionCardViewModel}">
+      <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SessionCard}"
+                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <ContentPresenter.InputBindings>
+          <KeyBinding Key="Delete" Command="{Binding DataContext.DeleteSessionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                      CommandParameter="{Binding}" />
+        </ContentPresenter.InputBindings>
+        <ContentPresenter.ContextMenu>
+          <ContextMenu Style="{StaticResource Bt.Menu}">
+            <MenuItem Header="Open" CommandParameter="{Binding}"
+                      Command="{Binding PlacementTarget.Tag.OpenSessionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="Edit binder" CommandParameter="{Binding}" ToolTip="Arrange its items and write its notes"
+                      Command="{Binding PlacementTarget.Tag.EditSessionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="Duplicate" CommandParameter="{Binding}"
+                      Command="{Binding PlacementTarget.Tag.DuplicateSessionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="Delete binder…" InputGestureText="Del" CommandParameter="{Binding}" ToolTip="The books and their files stay"
+                      Command="{Binding PlacementTarget.Tag.DeleteSessionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+          </ContextMenu>
+        </ContentPresenter.ContextMenu>
+      </ContentPresenter>
+    </DataTemplate>
     <Style x:Key="CardRow" TargetType="ItemsControl">
-      <Setter Property="ItemTemplate" Value="{StaticResource SessionCard}" />
+      <Setter Property="ItemTemplate" Value="{StaticResource BinderCard}" />
       <Setter Property="Focusable" Value="False" />
       <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
       <Setter Property="ItemsPanel">
@@ -43,7 +65,7 @@
       </DockPanel>
       <Border Style="{StaticResource Bt.Rule}" Margin="0,0,42,0" />
 
-      <!-- What the last change did, with Undo: here, after a session was deleted from its page. -->
+      <!-- What the last change did, with Undo: here, after a binder was deleted from its card or its page. -->
       <Border Background="{DynamicResource Bt.Side}" CornerRadius="6" Padding="14,10" Margin="0,20,42,0"
               Visibility="{Binding Actions.Undo.Message, Converter={StaticResource Bt.VisibleWhenSet}}">
         <DockPanel>

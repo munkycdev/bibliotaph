@@ -39,3 +39,38 @@ public sealed class WpfUserPrompts : IUserPrompts
             : MessageBox.Show(message, title, buttons, icon, byDefault);
     }
 }
+
+/// <summary>
+/// The smoke test's prompts: a message box would wait for a click nobody makes, so each question is answered yes and
+/// kept, for the test to check that it was asked.
+/// </summary>
+public sealed class SmokeUserPrompts : IUserPrompts
+{
+    readonly List<string> _asked = [];
+
+    /// <summary>The titles of the questions asked so far, oldest first.</summary>
+    public IReadOnlyList<string> Asked
+    {
+        get
+        {
+            lock (_asked) return [.. _asked];
+        }
+    }
+
+    public bool Confirm(string message, string title, PromptKind kind, bool okByDefault)
+    {
+        lock (_asked) _asked.Add(title);
+        return true;
+    }
+
+    public bool? Choose(string message, string title, PromptKind kind)
+    {
+        lock (_asked) _asked.Add(title);
+        return null;
+    }
+
+    public void Tell(string message, string title, PromptKind kind)
+    {
+        lock (_asked) _asked.Add(title);
+    }
+}

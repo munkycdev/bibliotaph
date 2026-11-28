@@ -309,7 +309,11 @@ public static class BindersApi
         var away = await library.Get<LibraryStore>().GetUnavailableAsync(ct);
         string System(string key) => systems.FirstOrDefault(s => s.Value == key)?.Label ?? key;
         return [.. packs.Select(p => new BinderCard(p.Id, p.Title, BinderText.CardDate(p, System), BinderText.CountLabel(p.ItemCount),
-            [.. p.FirstEntries.Where(entries.ContainsKey).Select(e => LibraryApi.ToCard(entries[e], away.GetValueOrDefault(e)))]))];
+            [.. p.FirstEntries.Where(entries.ContainsKey).Select(e => LibraryApi.ToCard(entries[e], away.GetValueOrDefault(e)))])
+        {
+            DeleteHeading = BinderText.DeleteHeading(p.Title),
+            DeleteMessage = BinderText.DeleteMessage(p.ItemCount),
+        })];
     }
 
     /// <summary>Home's Current binder: the binder worked on last that isn't kept at hand; null before there is one.</summary>
@@ -331,6 +335,8 @@ public static class BindersApi
             pack.Notes ?? "", [.. rows.Select(Line)], await SystemsAsync(library, ct), BinderText.SuggestedSections)
         {
             HasAtHand = AtHandGroups.Besides(await sessions.ListAsync(ct), pack.Id).Count > 0,
+            DeleteHeading = BinderText.DeleteHeading(pack.Title),
+            DeleteMessage = BinderText.DeleteMessage(pack.ItemCount),
         };
     }
 

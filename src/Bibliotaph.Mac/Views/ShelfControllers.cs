@@ -59,8 +59,9 @@ public sealed class BindersController(SessionsViewModel binders, MacCovers cover
         earlierToggle.BezelStyle = NSBezelStyle.Inline;
         _bindings.Command(earlierToggle, binders.ToggleEarlierCommand);
         var earlier = Group(null, binders.Earlier);
-        foreach (var view in new NSView[] { top, empty, upcoming, atHand, undated, earlierToggle, earlier }) content.AddArrangedSubview(view);
-        foreach (var view in new NSView[] { top, upcoming, atHand, undated, earlier }) view.WidthAnchor.ConstraintEqualTo(content.WidthAnchor, 1, -48).Active = true;
+        var undo = UndoBar.Create(_bindings, binders.Actions.Undo);
+        foreach (var view in new NSView[] { top, undo, empty, upcoming, atHand, undated, earlierToggle, earlier }) content.AddArrangedSubview(view);
+        foreach (var view in new NSView[] { top, undo, upcoming, atHand, undated, earlier }) view.WidthAnchor.ConstraintEqualTo(content.WidthAnchor, 1, -48).Active = true;
         View = root;
 
         _bindings.Properties(binders, [nameof(SessionsViewModel.IsLoaded), nameof(SessionsViewModel.Version), nameof(SessionsViewModel.ShowEarlier)], () =>
@@ -84,10 +85,22 @@ public sealed class BindersController(SessionsViewModel binders, MacCovers cover
         group.AddArrangedSubview(grid);
         grid.WidthAnchor.ConstraintEqualTo(group.WidthAnchor).Active = true;
         void Show() => grid.SetItems(cards.Select(card => new ShelfCard(card.Title, $"{card.DateLabel} · {card.CountLabel}", card.Covers, covers,
-            () => binders.OpenSessionCommand.Execute(card))));
+            () => binders.OpenSessionCommand.Execute(card)) { Menu = CardMenu(card) }));
         _bindings.Collection(cards, _ => Show());
         Show();
         return group;
+    }
+
+    /// <summary>A card's shortcut menu, from a right-click or a Control-click: the binder's own actions, Delete last.</summary>
+    NSMenu CardMenu(SessionCardViewModel card)
+    {
+        var menu = new NSMenu();
+        menu.AddItem(new NSMenuItem("Open", (_, _) => binders.OpenSessionCommand.Execute(card)));
+        menu.AddItem(new NSMenuItem("Edit Binder", (_, _) => binders.EditSessionCommand.Execute(card)));
+        menu.AddItem(new NSMenuItem("Duplicate", (_, _) => binders.DuplicateSessionCommand.Execute(card)));
+        menu.AddItem(NSMenuItem.SeparatorItem);
+        menu.AddItem(new NSMenuItem("Delete Binder…", (_, _) => binders.DeleteSessionCommand.Execute(card)));
+        return menu;
     }
 
     protected override void Dispose(bool disposing)

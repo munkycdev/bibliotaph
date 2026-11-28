@@ -22,6 +22,15 @@ public sealed class MacUserPrompts : IUserPrompts
         return alert.RunModal() == (nint)(long)NSAlertButtonReturn.First;
     }
 
+    /// <summary>The button names the step and is drawn as destructive, as the HIG asks; Escape cancels.</summary>
+    public bool ConfirmRemoval(string message, string title, string action)
+    {
+        using var alert = Alert(message, title, PromptKind.Warning);
+        alert.AddButton(action).HasDestructiveAction = true;
+        alert.AddButton("Cancel").KeyEquivalent = "\u001b";
+        return alert.RunModal() == (nint)(long)NSAlertButtonReturn.First;
+    }
+
     public bool? Choose(string message, string title, PromptKind kind)
     {
         using var alert = Alert(message, title, kind);
