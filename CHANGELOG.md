@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.7 · 28 November 2026
+
+New in 1.7.1486 (28 November 2026):
+
 - **New: sound cues in binders.** A track or an album in a binder now says how it plays (**Music**, **Ambience** or
   **One-shot**) and has its own play button in the list, so starting it leaves the page you're reading alone. Click a
   sound to set **Play as** and its **Volume** for that binder; both follow the binder to your other devices. The play
@@ -16,8 +20,6 @@
   Windows, the Mac and the web.
 - **Fixed: the volume sliders did nothing on an iPhone.** The web player now sets volume in a way iPhone's browser
   honours.
-
-## 1.7 · 28 November 2026
 
 - **New: music and sound in your library, with a player.** Bibliotaph now reads MP3, M4A, FLAC, WAV, Ogg and Opus
   files, by their tags: title, artist, album, genre and how long they play ("MP3 · 4:32"). A folder of two or more
