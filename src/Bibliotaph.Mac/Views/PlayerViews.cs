@@ -53,17 +53,18 @@ sealed class NowPlayingItem : IDisposable
         Item.View = row;
 
         _bindings.Properties(player, [nameof(PlayerViewModel.Current), nameof(PlayerViewModel.IsShowing), nameof(PlayerViewModel.IsPlaying),
-            nameof(PlayerViewModel.HasAmbience), nameof(PlayerViewModel.CanGoNext), nameof(PlayerViewModel.Ambience)], () =>
+            nameof(PlayerViewModel.HasLoops), nameof(PlayerViewModel.CanGoNext), nameof(PlayerViewModel.LoopsLabel)], () =>
         {
             Item.Hidden = !player.IsShowing;
-            var showing = player.Current?.Title ?? (player.Ambience is { } loop ? $"Ambience: {loop.Title}" : "");
+            var showing = player.Current?.Title ?? (player.HasLoops ? player.LoopsLabel : "");
             title.Title = showing;
             title.ToolTip = player.Current is { } track ? $"{track.Title}\n{track.Byline}" : showing;
             playPause.Image = NSImage.GetSystemSymbol(player.IsPlaying ? "pause.fill" : "play.fill", player.PlayPauseLabel)!;
             playPause.ToolTip = player.PlayPauseLabel;
             playPause.Hidden = next.Hidden = !player.HasMusic;
             next.Enabled = player.CanGoNext;
-            ambience.Hidden = !player.HasAmbience || !player.HasMusic;
+            ambience.Hidden = !player.HasLoops || !player.HasMusic;
+            ambience.ToolTip = player.LoopsLabel;
             ShowCover(cover, player.Current?.Cover);
         });
     }
@@ -98,8 +99,8 @@ sealed class NowPlayingItem : IDisposable
 }
 
 /// <summary>
-/// The player, in a popover from the toolbar: the track and its place, the controls, volume, Up Next, and the ambience
-/// layer looping under the music with its own volume.
+/// The player, in a popover from the toolbar: the track and its place, the controls, volume, Up Next, the sounds
+/// looping as ambience under the music, each with its own volume, and Fade Out Everything.
 /// </summary>
 sealed class PlayerPopover : NSViewController
 {
@@ -108,7 +109,9 @@ sealed class PlayerPopover : NSViewController
     readonly Bindings _bindings = new();
     readonly NSPopover _popover;
     NSStackView _queue = null!;
+    NSStackView _loops = null!;
     Bindings _rows = new();
+    Bindings _loopRows = new();
 
     public PlayerPopover(PlayerViewModel player, MacCovers covers)
     {
@@ -205,34 +208,31 @@ sealed class PlayerPopover : NSViewController
         music.Alignment = NSLayoutAttribute.Leading;
         music.Spacing = 10;
 
-        // The ambience layer, under the music: what loops, its own pause and volume, and Stop.
-        var ambienceTitle = NSTextField.CreateLabel("");
-        ambienceTitle.LineBreakMode = NSLineBreakMode.TruncatingTail;
-        ambienceTitle.WidthAnchor.ConstraintLessThanOrEqualTo(200).Active = true;
+        // The ambience, under the music: one pause for every loop, then each loop with its own volume and a way out.
         var ambiencePause = NowPlayingItem.Symbol("pause.fill", "Pause Ambience");
-        _bindings.Command(ambiencePause, player.ToggleAmbienceCommand);
-        var ambienceVolume = NSSlider.FromValue(player.AmbienceVolume, 0, 100, () => { });
-        ambienceVolume.Activated += (_, _) => player.AmbienceVolume = ambienceVolume.DoubleValue;
-        ambienceVolume.WidthAnchor.ConstraintEqualTo(120).Active = true;
-        var ambienceStop = NowPlayingItem.Symbol("xmark", "Stop Ambience");
-        _bindings.Command(ambienceStop, player.StopAmbienceCommand);
-        var wave = new NSImageView { Image = NSImage.GetSystemSymbol("waveform", "Ambience")!, ContentTintColor = NSColor.ControlAccent };
-        var ambienceRow = NSStackView.FromViews([wave, ambienceTitle, ambiencePause, ambienceVolume, ambienceStop]);
-        ambienceRow.Spacing = 8;
-        var ambience = NSStackView.FromViews([Heading("Ambience"), ambienceRow]);
+        _bindings.Command(ambiencePause, player.ToggleLoopsCommand);
+        var ambienceHeading = NSStackView.FromViews([Heading("Ambience"), ambiencePause]);
+        ambienceHeading.Spacing = 8;
+        _loops = new NSStackView { Orientation = NSUserInterfaceLayoutOrientation.Vertical, Alignment = NSLayoutAttribute.Leading, Spacing = 4 };
+        var ambience = NSStackView.FromViews([ambienceHeading, _loops]);
         ambience.Orientation = NSUserInterfaceLayoutOrientation.Vertical;
         ambience.Alignment = NSLayoutAttribute.Leading;
 
         var problem = NSTextField.CreateWrappingLabel("");
         problem.TextColor = NSColor.SystemOrange;
         problem.PreferredMaxLayoutWidth = 332;
+        var fadeOut = NSButton.CreateButton("Fade Out Everything", () => { });
+        fadeOut.ToolTip = "The music, the ambience and any sound effect fade to silence; Play brings the music back";
+        _bindings.Command(fadeOut, player.FadeOutEverythingCommand);
         var close = NSButton.CreateButton("Stop and Close Player", () => { });
         _bindings.Command(close, player.CloseCommand);
+        var ending = NSStackView.FromViews([fadeOut, close]);
+        ending.Spacing = 8;
 
         content.AddArrangedSubview(music);
         content.AddArrangedSubview(ambience);
         content.AddArrangedSubview(problem);
-        content.AddArrangedSubview(close);
+        content.AddArrangedSubview(ending);
 
         _bindings.Properties(player, [nameof(PlayerViewModel.Current), nameof(PlayerViewModel.IsPlaying), nameof(PlayerViewModel.Shuffle),
             nameof(PlayerViewModel.Repeat), nameof(PlayerViewModel.Problem), nameof(PlayerViewModel.Length), nameof(PlayerViewModel.HasMusic)], () =>
@@ -261,14 +261,14 @@ sealed class PlayerPopover : NSViewController
             at.StringValue = player.PositionText;
         });
         _bindings.Property(player, nameof(PlayerViewModel.Volume), () => volume.DoubleValue = player.Volume);
-        _bindings.Properties(player, [nameof(PlayerViewModel.Ambience), nameof(PlayerViewModel.IsAmbiencePlaying), nameof(PlayerViewModel.AmbienceVolume)], () =>
+        _bindings.Properties(player, [nameof(PlayerViewModel.HasLoops), nameof(PlayerViewModel.AreLoopsPlaying)], () =>
         {
-            ambience.Hidden = !player.HasAmbience;
-            ambienceTitle.StringValue = player.Ambience?.Title ?? "";
-            ambiencePause.Image = NSImage.GetSystemSymbol(player.IsAmbiencePlaying ? "pause.fill" : "play.fill", player.AmbiencePlayPauseLabel)!;
-            ambiencePause.ToolTip = player.AmbiencePlayPauseLabel;
-            ambienceVolume.DoubleValue = player.AmbienceVolume;
+            ambience.Hidden = !player.HasLoops;
+            ambiencePause.Image = NSImage.GetSystemSymbol(player.AreLoopsPlaying ? "pause.fill" : "play.fill", player.LoopsPlayPauseLabel)!;
+            ambiencePause.ToolTip = player.LoopsPlayPauseLabel;
         });
+        _bindings.Collection(player.Loops, _ => ShowLoops());
+        ShowLoops();
         _bindings.Collection(player.Queue, _ => ShowQueue());
         ShowQueue();
     }
@@ -289,6 +289,35 @@ sealed class PlayerPopover : NSViewController
                 row.ContentTintColor = track.IsCurrent ? NSColor.ControlAccent : null);
             row.Font = NSFont.SystemFontOfSize(12)!;
             _queue.AddArrangedSubview(row);
+        }
+    }
+
+    /// <summary>A row a loop: what it is, how loud, and a button that fades it out.</summary>
+    void ShowLoops()
+    {
+        _loopRows.Dispose();
+        _loopRows = new Bindings();
+        foreach (var view in _loops.ArrangedSubviews) view.RemoveFromSuperview();
+        foreach (var loop in _player.Loops)
+        {
+            var wave = new NSImageView { Image = NSImage.GetSystemSymbol("waveform", "Ambience")!, ContentTintColor = NSColor.ControlAccent };
+            var title = NSTextField.CreateLabel(loop.Title);
+            title.LineBreakMode = NSLineBreakMode.TruncatingTail;
+            title.ToolTip = loop.Title;
+            title.WidthAnchor.ConstraintEqualTo(150).Active = true;
+            var volume = NSSlider.FromValue(loop.Volume, 0, 100, () => { });
+            volume.Activated += (_, _) => loop.Volume = volume.DoubleValue;
+            volume.ToolTip = loop.VolumeLabel;
+            volume.WidthAnchor.ConstraintEqualTo(110).Active = true;
+            var stop = NowPlayingItem.Symbol("xmark", loop.StopLabel);
+            stop.Activated += (_, _) => _player.StopLoopCommand.Execute(loop);
+            _loopRows.Property(loop, nameof(PlayerLoopViewModel.Volume), () =>
+            {
+                if (NSApplication.SharedApplication.CurrentEvent?.Type is not NSEventType.LeftMouseDragged) volume.DoubleValue = loop.Volume;
+            });
+            var row = NSStackView.FromViews([wave, title, volume, stop]);
+            row.Spacing = 8;
+            _loops.AddArrangedSubview(row);
         }
     }
 
@@ -323,6 +352,7 @@ sealed class PlayerPopover : NSViewController
         {
             _bindings.Dispose();
             _rows.Dispose();
+            _loopRows.Dispose();
         }
         base.Dispose(disposing);
     }

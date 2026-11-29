@@ -290,6 +290,8 @@ public sealed partial class LibrarySyncStore
                 row.Link = ReadOrDefault<string>(wanted, SyncFields.Link);
                 row.Label = ReadOrDefault<string>(wanted, SyncFields.Label);
                 row.Note = ReadOrDefault<string>(wanted, SyncFields.Note);
+                row.PlayAs = Enum.TryParse<SoundRole>(ReadOrDefault<string>(wanted, SyncFields.PlayAs), out var role) ? role : null;
+                row.Volume = ReadOrDefault<int?>(wanted, SyncFields.Volume) is { } volume ? Math.Clamp(volume, 0, 100) : null;
                 var oldPages = SwapPages(db, row.PageRef, range, p => row.PageRef = p);
                 var saved = await SaveAsync(db, ct);
                 if (oldPages is not null) await db.PageRefs.Where(r => r.Id == oldPages.Id).ExecuteDeleteAsync(ct);

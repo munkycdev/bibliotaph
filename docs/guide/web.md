@@ -808,6 +808,9 @@ for a spreadsheet, and **Export JSON** everything in your catalogue, for other p
   button at the top right cycles through the same three. The browser remembers your choice, so another browser or
   computer keeps its own.
 - **Start on** chooses whether bibliotaph.online opens on **Home** or the **Library**.
+- **Cross-fade** sets how long one sound takes to give way to the next when you change the music: **Off**, 1, 3, 5 or
+  10 seconds. This browser remembers it, as it does light or dark. See
+  [Music and ambience](reading.md#cross-fade).
 - **What waits for review** chooses **When unsure** or **All suggestions**, as described under Needs review.
 
 ## Installing it as an app

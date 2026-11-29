@@ -1007,7 +1007,7 @@ html:has(.bt-stickybar){scroll-padding-top:72px}
 .bt-binderreaderbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,250px) minmax(0,3fr) 260px;gap:12px}
 .bt-binderreader.nonotes .bt-binderreaderbody{grid-template-columns:minmax(150px,250px) minmax(0,3fr)}
 .bt-binderlist{background:var(--bt-side);border:1px solid var(--bt-line);border-radius:6px;padding:6px;overflow-x:hidden;overflow-y:auto;min-height:0}
-.bt-binderlistsection{display:block;margin:16px 10px 6px}
+.bt-binderlistsection{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;margin:10px 2px 2px 10px}
 .bt-binderrow{position:relative;margin-bottom:2px}
 .bt-binderrowopen{display:flex;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 28px 8px 10px;cursor:pointer;color:inherit;font:inherit}
 .bt-binderrowopen:hover{background:var(--bt-soft)}
@@ -1022,6 +1022,16 @@ html:has(.bt-stickybar){scroll-padding-top:72px}
 .bt-binderrename{position:absolute;left:30px;right:4px;top:5px;width:auto;min-width:0;box-sizing:border-box;font-size:12px;border-color:var(--bt-line);background:var(--bt-panel)}
 .bt-binderrowrename{position:absolute;right:2px;top:4px;visibility:hidden}
 .bt-binderrow:hover .bt-binderrowrename,.bt-binderrow:focus-within .bt-binderrowrename{visibility:visible}
+.bt-binderrow.sound .bt-binderrowopen{padding-right:56px}
+.bt-binderrow.sound .bt-binderrowrename{right:28px}
+.bt-binderrowplay{position:absolute;right:2px;top:4px}
+.bt-binderrowplay.on,.bt-bindersound.on{color:var(--bt-accent)}
+.bt-bindersound{display:flex;align-items:center;gap:5px}
+.bt-bindersoundpanel{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:4px 6px 10px 10px}
+.bt-bindersoundpanel .bt-segments{background:var(--bt-soft);margin-bottom:4px;max-width:100%}
+.bt-bindersoundpanel .bt-segments button{padding:5px 10px;font-size:11px}
+.bt-bindersoundvolume{display:flex;align-items:center;gap:10px;width:100%}
+.bt-bindersoundvolume .bt-range{flex:1;min-width:0}
 .bt-binderreaderview{min-width:0;min-height:0;display:flex;flex-direction:column}
 .bt-binderreaderview>.bt-reader{flex:1}
 .bt-bindernotespanel{display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -1537,8 +1547,16 @@ main:has(.bt-organizepanel) .bt-books,main:has(.bt-organizepanel) .bt-booklist{m
 .bt-queuemenu .bt-eyebrow{display:block;margin:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt-queuemenu .bt-menuitem span:first-child{overflow:hidden;text-overflow:ellipsis}
 .bt-queuemenu .bt-menuitem.active{color:var(--bt-accent);font-weight:550}
-.bt-ambience{display:flex;align-items:center;gap:4px;margin-left:6px;padding:2px 4px 2px 8px;border-radius:5px;background:var(--bt-soft);color:var(--bt-accent);min-width:0}
-.bt-ambiencetitle{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--bt-text)}
+.bt-ambience{display:flex;align-items:center;gap:2px;margin-left:6px;padding:2px;border-radius:5px;background:var(--bt-soft);color:var(--bt-accent);min-width:0}
+.bt-loopchip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:4px;font-size:12px;color:var(--bt-text);cursor:pointer;white-space:nowrap}
+.bt-loopchip svg{color:var(--bt-accent)}
+.bt-loopchip:hover,.bt-loopchip.active{background:var(--bt-panel)}
+.bt-loopmenu{right:0;left:auto;padding:8px 14px 10px;color:var(--bt-text)}
+.bt-loopmenu .bt-eyebrow{margin:2px 0 6px}
+.bt-looprow{display:flex;align-items:center;gap:8px;padding:2px 0}
+.bt-looprow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-looprow .bt-range{flex:none;width:96px}
+.bt-loopmenu p{margin:8px 0 0;white-space:normal}
 .bt-workarea:has(.bt-player) .bt-reader,.bt-workarea:has(.bt-player) .bt-binderreader{height:calc(100vh - 68px - 66px - 64px)}
 .bt-readerplaying{display:grid;place-items:center;text-align:center;gap:6px;padding:60px 20px;color:var(--bt-muted)}
 @media(max-width:850px){.bt-player{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.bt-playercontrols{grid-column:1/-1;grid-row:2}.bt-volume{display:none}}

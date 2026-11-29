@@ -760,6 +760,10 @@ public sealed class SessionItem
     /// <summary>"Warehouse ambush"; null shows the book's title.</summary>
     public string? Label { get; set; }
     public string? Note { get; set; }
+    /// <summary>How an audio item plays, when the user chose: null goes by the track's type and length.</summary>
+    public SoundRole? PlayAs { get; set; }
+    /// <summary>How loud an audio item plays here, from 0 to 100; null is as loud as its file is.</summary>
+    public int? Volume { get; set; }
     public DateTime AddedUtc { get; set; }
     /// <summary>
     /// Names it in the library sync file: made once, on the PC that made it, and the same on every PC it reaches.

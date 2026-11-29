@@ -41,6 +41,12 @@ public sealed record SessionItemInfo(long Id, long PackId, long? SectionId, int 
 {
     /// <summary>A page of a book owned online: its address. Null for a book's file or pages.</summary>
     public string? Link { get; init; }
+
+    /// <summary>How an audio item plays, when the user chose; null goes by the track's type and length.</summary>
+    public SoundRole? PlayAs { get; init; }
+
+    /// <summary>How loud an audio item plays, from 0 to 100; null is as loud as its file is.</summary>
+    public int? Volume { get; init; }
 }
 
 /// <summary>A pack with its sections in order, and its items in the order they show: those before any section, then each section's.</summary>
@@ -229,6 +235,8 @@ public sealed class SessionStore(IDbContextFactory<CatalogDbContext> contexts, T
                 Link = item.Link,
                 Label = item.Label,
                 Note = item.Note,
+                PlayAs = item.PlayAs,
+                Volume = item.Volume,
                 AddedUtc = item.AddedUtc,
             });
         }
@@ -321,6 +329,8 @@ public sealed class SessionStore(IDbContextFactory<CatalogDbContext> contexts, T
                     Link = item.Link,
                     Label = item.Label,
                     Note = item.Note,
+                    PlayAs = item.PlayAs,
+                    Volume = item.Volume,
                     AddedUtc = item.AddedUtc,
                 };
                 siblings.Insert(Math.Clamp(item.Position, 0, siblings.Count), row);
@@ -334,6 +344,21 @@ public sealed class SessionStore(IDbContextFactory<CatalogDbContext> contexts, T
             restored.AddRange(rows.Select(r => r.Id));
         }
         return restored;
+    }
+
+    /// <summary>
+    /// Changes how an audio item plays in its binder: its role (null for the one its type gives it) and its volume,
+    /// from 0 to 100 (null for as loud as its file is).
+    /// </summary>
+    public async Task<bool> UpdateItemSoundAsync(long itemId, SoundRole? playAs, int? volume, CancellationToken ct = default)
+    {
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        if (await db.SessionItems.FindAsync([itemId], ct) is not { } item) return false;
+        item.PlayAs = playAs;
+        item.Volume = volume is { } level ? Math.Clamp(level, 0, 100) : null;
+        await Touch(db, item.PackId, ct);
+        await db.SaveChangesAsync(ct);
+        return true;
     }
 
     /// <summary>Changes an item's label and note; a blank label shows the book's title again.</summary>
@@ -539,6 +564,8 @@ public sealed class SessionStore(IDbContextFactory<CatalogDbContext> contexts, T
         new(i.Id, i.PackId, i.SectionId, i.Position, new EntryId(i.EntryId), i.PageRef is { } r ? PageRefStore.ToRange(r) : null, i.Label, i.Note, i.AddedUtc)
         {
             Link = i.Link,
+            PlayAs = i.PlayAs,
+            Volume = i.Volume,
         };
 
     static PageRef ToPageRef(PageRange range) => PageRefStore.ToPageRef(range);

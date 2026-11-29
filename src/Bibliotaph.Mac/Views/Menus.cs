@@ -123,8 +123,8 @@ static class Menus
     }
 
     /// <summary>
-    /// Controls, as Music has it: the music's Play, Next and Previous, Shuffle and Repeat ticked for what's on, and the
-    /// ambience layer's own items. The media keys and Control Centre do the same from anywhere.
+    /// Controls, as Music has it: the music's Play, Next and Previous, Shuffle and Repeat ticked for what's on, the
+    /// ambience's own items, and Fade Out Everything. The media keys and Control Centre do the music's from anywhere.
     /// </summary>
     static NSMenuItem Controls(Presentation.ViewModels.PlayerViewModel player)
     {
@@ -151,11 +151,11 @@ static class Menus
             };
             repeat.AddItem(item);
         }
-        var ambience = Valid(new NSMenuItem("Pause Ambience", (_, _) => player.ToggleAmbienceCommand.Execute(null)), () => player.HasAmbience);
+        var ambience = Valid(new NSMenuItem("Pause Ambience", (_, _) => player.ToggleLoopsCommand.Execute(null)), () => player.HasLoops);
         ambience.ValidateMenuItem = entry =>
         {
-            entry.Title = player.IsAmbiencePlaying ? "Pause Ambience" : "Play Ambience";
-            return player.HasAmbience;
+            entry.Title = player.AreLoopsPlaying ? "Pause Ambience" : "Play Ambience";
+            return player.HasLoops;
         };
         return Top("Controls",
             playPause,
@@ -167,8 +167,8 @@ static class Menus
             NSMenuItem.SeparatorItem,
             Valid(new NSMenuItem("Loop as Ambience", (_, _) => player.LoopCurrentAsAmbienceCommand.Execute(null)), () => player.HasMusic),
             ambience,
-            Valid(new NSMenuItem("Stop Ambience", (_, _) => player.StopAmbienceCommand.Execute(null)), () => player.HasAmbience),
             NSMenuItem.SeparatorItem,
+            Valid(new NSMenuItem("Fade Out Everything", (_, _) => player.FadeOutEverythingCommand.Execute(null)), () => player.IsShowing),
             Valid(new NSMenuItem("Stop and Close Player", (_, _) => player.CloseCommand.Execute(null)), () => player.IsShowing));
     }
 

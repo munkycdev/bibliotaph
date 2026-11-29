@@ -878,6 +878,9 @@ public sealed class LibraryController(LibraryViewModel library, MacCovers covers
         }
         Add("Open", library.OpenFromCardCommand);
         Add("Open in New Window", library.OpenBookInNewWindowCommand);
+        // One audio file: Open plays it as music, and these play it the other two ways.
+        Add("Loop as Ambience", library.LoopAsAmbienceCommand, tip: "Loops under the music until you fade it out");
+        Add("Play Once Over the Music", library.PlayOnceCommand, tip: "A sound effect: the music and the ambience go on under it");
         Add("Show Details", library.OpenDetailsCommand);
         // Ask this book opens it with its Ask panel showing, as on Windows; a book with no readable text has none.
         if (item.CanAsk) Add("Ask This Book…", library.AskBookCommand);

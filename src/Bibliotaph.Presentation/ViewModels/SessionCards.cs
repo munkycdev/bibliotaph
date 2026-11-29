@@ -1,3 +1,4 @@
+using Bibliotaph.Core;
 using Bibliotaph.Presentation.Services;
 using Bibliotaph.Index;
 using Bibliotaph.Catalog;
@@ -35,13 +36,19 @@ public sealed class SessionCardViewModel(SessionPackInfo pack, string? dateLabel
 }
 
 /// <summary>A section's heading in a pack, with its actions.</summary>
-public sealed class SessionSectionRow(SessionSectionInfo section)
+public sealed partial class SessionSectionRow(SessionSectionInfo section) : ObservableObject
 {
     public SessionSectionInfo Section { get; } = section;
 
     public long Id => Section.Id;
 
     public string Name => Section.Name;
+
+    /// <summary>It holds music or ambience, so its heading offers Play this section's sound.</summary>
+    [ObservableProperty]
+    public partial bool HasSound { get; set; }
+
+    public string PlayLabel => $"Play this section's sound: {Name}";
 }
 
 /// <summary>
@@ -84,6 +91,65 @@ public sealed partial class SessionItemRow(SessionItemInfo item, int number, str
 
     [ObservableProperty]
     public partial string Note { get; set; } = item.Note ?? "";
+
+    /// <summary>How it sounds: music, a loop or once. Null for an item that isn't a sound.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SoundName), nameof(SoundAction), nameof(PlaysAsMusic), nameof(PlaysAsAmbience), nameof(PlaysOnce))]
+    public partial SoundRole? Sound { get; set; } = BinderRows.Sound(item, cover?.Entry);
+
+    /// <summary>The role chosen for it in this binder; null while it goes by its track's type and length.</summary>
+    public SoundRole? ChosenSound { get; private set; } = item.PlayAs;
+
+    public bool IsSound => Sound is not null;
+
+    /// <summary>An album's tracks are always music; a track's role can be chosen.</summary>
+    public bool CanChooseSound => IsSound && Cover?.Entry.IsAlbum != true;
+
+    /// <summary>"Music", "Ambience", "One-shot"; empty for an item that isn't a sound.</summary>
+    public string SoundName => Sound is { } role ? SoundRoles.Name(role) : "";
+
+    /// <summary>What its own button does: "Loop as ambience", "Fade out this loop".</summary>
+    public string SoundAction => Sound is { } role ? SoundRoles.Action(role, IsSounding) : "";
+
+    public bool PlaysAsMusic
+    {
+        get => Sound == SoundRole.Music;
+        set { if (value) Choose(SoundRole.Music); }
+    }
+
+    public bool PlaysAsAmbience
+    {
+        get => Sound == SoundRole.Ambience;
+        set { if (value) Choose(SoundRole.Ambience); }
+    }
+
+    public bool PlaysOnce
+    {
+        get => Sound == SoundRole.OneShot;
+        set { if (value) Choose(SoundRole.OneShot); }
+    }
+
+    void Choose(SoundRole role)
+    {
+        if (!CanChooseSound || Sound == role) return;
+        ChosenSound = role;
+        Sound = role;
+        SoundEdited?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>How loud it plays in this binder, from 0 to 100.</summary>
+    [ObservableProperty]
+    public partial double SoundVolume { get; set; } = item.Volume ?? 100;
+
+    partial void OnSoundVolumeChanged(double value) => SoundEdited?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>It is the music playing, or one of the loops: the list marks it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SoundAction))]
+    public partial bool IsSounding { get; set; }
+
+    /// <summary>Raised when how it plays or how loud was changed, so the page saves them.</summary>
+    public event EventHandler? SoundEdited;
 
     /// <summary>Raised when the label or note was changed, so the page saves them.</summary>
     public event EventHandler? Edited;

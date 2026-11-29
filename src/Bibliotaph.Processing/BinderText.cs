@@ -247,6 +247,17 @@ public static class BinderRows
         return rows;
     }
 
+    /// <summary>
+    /// How an item sounds, or null for one that isn't a sound: a track plays as chosen for it in this binder, else as
+    /// its type and length say; an album's tracks are always music. Pages of a book and pages online make no sound.
+    /// </summary>
+    public static SoundRole? Sound(SessionItemInfo item, LibraryEntry? card)
+    {
+        if (card is null || item.Range is not null || item.Link is not null) return null;
+        if (card.IsAlbum) return SoundRole.Music;
+        return SourceFormats.IsAudio(card.Format) ? SoundRoles.For(card.Kind, card.Duration, item.PlayAs) : null;
+    }
+
     /// <summary>Move to section in an item's menu: every other section, and before the first one.</summary>
     public static IReadOnlyList<(long SectionId, string Label)> MoveTargets(SessionPackContents contents, SessionItemInfo item) =>
     [

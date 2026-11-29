@@ -92,7 +92,8 @@ public sealed record LibraryQuery
 /// <see cref="OnlineLink"/> is the book's page where the user owns it online, on <see cref="OnlineLabel"/>
 /// ("D&amp;D Beyond"). <see cref="HasText"/> is a file whose pages can be read, for Ask this book; <see
 /// cref="Protected"/> one whose protection Bibliotaph can't open, for Download the file. <see cref="Plays"/> is a track or
-/// an album, which the player plays rather than the reader opening.
+/// an album, which the player plays rather than the reader opening; <see cref="Track"/> is one audio file, which can also
+/// loop as ambience or play once over the music.
 /// </summary>
 public sealed record BookCard(
     string Id, long EntryId, long DocumentId, string Title, string Meta, string Byline, string Size, string Format,
@@ -100,7 +101,8 @@ public sealed record BookCard(
     string Initial, bool Favorite, string? AiTip, string TextMark, string? TextMarkTip, bool Elsewhere, string Badge,
     bool Part, bool FoundInBook, string Availability, string? AvailabilityTip,
     string? OnlineLink = null, string? OnlineLabel = null, bool HasText = false, bool CanForgetText = false, bool CanReadAgain = false,
-    bool Protected = false, IReadOnlyList<BookBadge>? Badges = null, OrganizeFacts? Organize = null, string Folder = "", bool Plays = false);
+    bool Protected = false, IReadOnlyList<BookBadge>? Badges = null, OrganizeFacts? Organize = null, string Folder = "", bool Plays = false,
+    bool Track = false);
 
 /// <summary>
 /// A mark down a card's cover that says how it is put together: its <see cref="Kind"/>, the Lucide <see cref="Icon"/>,

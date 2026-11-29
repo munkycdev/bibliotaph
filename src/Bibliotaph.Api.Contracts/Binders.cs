@@ -70,6 +70,21 @@ public sealed record BinderItem(long Id, string Number, string BookTitle, string
     public string? OnlineLink { get; init; }
 
     public string? OnlinePlace { get; init; }
+
+    /// <summary>
+    /// How a sound plays: "Music", "Ambience" or "OneShot". A track plays as chosen for it in this binder, else as its
+    /// type and length say; an album is always music. Null for an item that isn't a sound.
+    /// </summary>
+    public string? Sound { get; init; }
+
+    /// <summary>The role chosen for it in this binder; null while it goes by its track's type and length.</summary>
+    public string? PlayAs { get; init; }
+
+    /// <summary>A track, whose role can be chosen; an album's can't.</summary>
+    public bool CanChooseSound { get; init; }
+
+    /// <summary>How loud it plays in this binder, from 0 to 100.</summary>
+    public int Volume { get; init; } = 100;
 }
 
 public sealed record BinderMove(long SectionId, string Label);
@@ -78,6 +93,12 @@ public sealed record BinderMove(long SectionId, string Label);
 public sealed record BinderName(string Name);
 
 public sealed record BinderItemEdit(string? Label, string? Note);
+
+/// <summary>
+/// How a sound item plays in this binder: <see cref="PlayAs"/> is "Music", "Ambience" or "OneShot", or null to go by
+/// the track's type and length; <see cref="Volume"/> is from 0 to 100, or null for full.
+/// </summary>
+public sealed record BinderItemSound(string? PlayAs, int? Volume);
 
 /// <summary>
 /// Move up or down by <see cref="By"/>; to the end of <see cref="SectionId"/> (0 for before the first section), as

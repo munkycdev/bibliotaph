@@ -51,6 +51,10 @@ public sealed class BindersClient(ApiHttp http)
     public Task SetBinderItemAsync(long item, string label, string note, CancellationToken ct = default) =>
         http.SendAsync(HttpMethod.Put, BinderItem(item), new BinderItemEdit(label, note), ct);
 
+    /// <summary>How a sound item plays in this binder ("Music", "Ambience", "OneShot", or null for its own kind), and how loud.</summary>
+    public Task SetBinderItemSoundAsync(long item, string? playAs, int? volume, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Put, $"{BinderItem(item)}/sound", new BinderItemSound(playAs, volume), ct);
+
     /// <summary>At hand: the pages of the other binders kept at hand, for a binder's reader.</summary>
     public Task<AtHandList> AtHandAsync(long id, CancellationToken ct = default) => http.SendAsync<AtHandList>(HttpMethod.Get, $"{Binder(id)}/at-hand", null, ct);
 

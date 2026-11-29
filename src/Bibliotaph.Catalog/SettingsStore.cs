@@ -10,6 +10,9 @@ public static class SettingKeys
     /// <summary>Where the last pop-out reader window was: a <c>WindowPlacement</c> in pixels.</summary>
     public const string ReaderWindow = "reader-window";
 
+    /// <summary>How long the player takes to fade from one sound to the next on this PC, in seconds; 0 cuts.</summary>
+    public const string CrossFade = "player.cross-fade";
+
     /// <summary>
     /// The web server's keys for model services, sealed with the server's own keys, which nothing but that server can
     /// open.

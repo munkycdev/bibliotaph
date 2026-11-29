@@ -1209,6 +1209,13 @@
     <!-- Online libraries: a book with a file here that the user also owns online opens its page there too. -->
     <MenuItem Header="{Binding OnlineAction}" Command="{x:Static c:BookCommands.OpenOnline}" CommandParameter="{Binding}"
               ToolTip="{Binding OnlineLink}" Visibility="{Binding ShowOpenOnline, Converter={x:Static c:BoolToVisibility.WhenTrue}}" />
+    <!-- One audio file, in the Library: as a loop under the music, or once over it. Open plays it as music. -->
+    <MenuItem Header="Loop as ambience" Command="{x:Static c:BookCommands.LoopAsAmbience}" CommandParameter="{Binding}"
+              ToolTip="Loops under the music until you fade it out"
+              Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={x:Static c:BoolToVisibility.WhenTrue}}" />
+    <MenuItem Header="Play once over the music" Command="{x:Static c:BookCommands.PlayOnce}" CommandParameter="{Binding}"
+              ToolTip="A sound effect: the music and the ambience go on under it"
+              Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={x:Static c:BoolToVisibility.WhenTrue}}" />
     <MenuItem Header="Details" InputGestureText="Enter" Command="{x:Static c:BookCommands.Details}" CommandParameter="{Binding}" />
     <!-- Ask this book: only a PDF with text, and only while AI is on, so it shows only when it can run. -->
     <MenuItem Header="Ask this book" Command="{x:Static c:BookCommands.Ask}" CommandParameter="{Binding}"

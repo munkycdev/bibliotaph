@@ -187,6 +187,20 @@ public static class BindersApi
             return Results.NoContent();
         });
 
+        // How a sound plays in this binder, and how loud.
+        binders.MapPut("/items/{id:long}/sound", async (long id, BinderItemSound sound, ClaimsPrincipal principal, UserLibraries libraries, CancellationToken ct) =>
+        {
+            SoundRole? playAs = null;
+            if (sound.PlayAs is { } name)
+            {
+                if (!Enum.TryParse<SoundRole>(name, out var role) || !Enum.IsDefined(role)) return Results.BadRequest();
+                playAs = role;
+            }
+            await using var lease = await libraries.OpenAsync(principal.UserId()!, ct);
+            await lease.Library.Get<SessionsService>().UpdateItemSoundAsync(id, playAs, sound.Volume, ct);
+            return Results.NoContent();
+        });
+
         binders.MapPost("/items/{id:long}/move", async (long id, BinderItemMove move, ClaimsPrincipal principal, UserLibraries libraries, CancellationToken ct) =>
         {
             await using var lease = await libraries.OpenAsync(principal.UserId()!, ct);
@@ -350,6 +364,10 @@ public static class BindersApi
             Pages = DetailsText.Pages(row.Item.Range),
             OnlineLink = row.OnlineLink,
             OnlinePlace = row.OnlinePlace,
+            Sound = BinderRows.Sound(row.Item, row.Card)?.ToString(),
+            PlayAs = row.Item.PlayAs?.ToString(),
+            CanChooseSound = row.Card is { IsAlbum: false } && BinderRows.Sound(row.Item, row.Card) is not null,
+            Volume = row.Item.Volume ?? 100,
         };
 
     /// <summary>At hand's list for a binder's reader; null when there's no such binder.</summary>

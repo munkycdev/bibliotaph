@@ -594,6 +594,19 @@ public sealed partial class SettingsWindow : NSWindowController
         general.Row("Open on", "The page Bibliotaph shows when it starts", start);
         bindings.Property(preferences, nameof(PreferencesSectionViewModel.StartOnLibrary), () => start.SelectItem(preferences.StartOnLibrary ? 1 : 0));
 
+        var sound = form.Section("Sound");
+        var crossFade = FormText.Choices([.. preferences.CrossFades.Select(choice => choice.Seconds == 0 ? "Off" : choice.Name)],
+            at => preferences.CrossFades[at].IsChosen = true);
+        sound.Row("Cross-fade", "When you change the music or a section's sound; an album still plays straight through. Kept for this Mac.", crossFade);
+        for (var i = 0; i < preferences.CrossFades.Count; i++)
+        {
+            var (choice, at) = (preferences.CrossFades[i], i);
+            bindings.Property(choice, nameof(CrossFadeChoiceViewModel.IsChosen), () =>
+            {
+                if (choice.IsChosen) crossFade.SelectItem(at);
+            });
+        }
+
         var review = form.Section("Needs review");
         var ask = FormText.Choices(["Only what Bibliotaph is unsure of", "Everything it works out"], at =>
         {

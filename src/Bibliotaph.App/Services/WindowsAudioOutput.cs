@@ -11,9 +11,9 @@ namespace Bibliotaph.App.Services;
 
 /// <summary>
 /// Sound through Windows' own media player (Windows.Media.Playback), which decodes what Windows can: MP3, AAC, FLAC
-/// and WAV out of the box, Ogg Vorbis and Opus with Microsoft's Web Media Extensions. The music channel drives the
-/// system media transport controls by hand, so the media keys, the volume flyout and the lock screen show the track
-/// and reach the player's own commands; the ambience channel stays out of them.
+/// and WAV out of the box, Ogg Vorbis and Opus with Microsoft's Web Media Extensions. One channel drives the system
+/// media transport controls by hand, so the media keys, the volume flyout and the lock screen show the music and reach
+/// the player's own commands, whichever channel the music plays on; the others stay out of them.
 /// </summary>
 public sealed class WindowsAudioOutput(ISourceFileReader files, ILogger<WindowsAudioOutput> log) : IAudioOutput
 {
@@ -165,6 +165,9 @@ public sealed class WindowsAudioOutput(ISourceFileReader files, ILogger<WindowsA
         public event EventHandler<string>? Failed;
 
         public event EventHandler<MediaKey>? KeyPressed;
+
+        // The controls here show no timeline to drag, so nothing asks.
+        public event EventHandler<TimeSpan>? SeekAsked { add { } remove { } }
 
         void OnButtonPressed(SystemMediaTransportControls sender, SystemMediaTransportControlsButtonPressedEventArgs e)
         {

@@ -9,7 +9,12 @@
 @* A binder's page: its pages listed down the left, numbered under their sections;
    the reader for the page in hand, with every other page of the book still reachable; and the binder's notes on the
    right, folding away. Next and Previous (Ctrl+Right and Ctrl+Left) step through the pages, which are renamed in the
-   list (F2). Edit binder opens the list page, for sections, order and the rest. *@
+   list (F2). Edit binder opens the list page, for sections, order and the rest.
+
+   A sound in the list says how it plays (music, ambience or a one-shot) and has a button of its own, so playing it
+   leaves the page being read where it is; Next and Previous pass over it. In hand, it shows Play as and Volume. A
+   section that holds music or ambience plays it all as a scene from its heading. *@
+@using Bibliotaph.Core
 @if (_page is not { } binder)
 {
     <PageTitle>Binder · Bibliotaph</PageTitle>
@@ -37,7 +42,7 @@ else
                     <h1 class="bt-binderreadertitle" title="@binder.Title">@binder.Title</h1>
                     @if (current is not null)
                     {
-                        <span class="bt-small" aria-label="Place in binder">@current.Pages · @((at + 1).ToString("N0", System.Globalization.CultureInfo.CurrentCulture)) of @items.Count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</span>
+                        <span class="bt-small" aria-label="Place in binder">@(Role(current) is { } playsAs ? SoundRoles.Name(playsAs) : current.Pages) · @((at + 1).ToString("N0", System.Globalization.CultureInfo.CurrentCulture)) of @items.Count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</span>
                     }
                     @if (_place is { OutsideItem: true })
                     {
@@ -46,8 +51,8 @@ else
                 </div>
             </div>
             <div class="bt-binderreaderactions">
-                <button class="bt-button" title="Previous page in the binder (Ctrl+Left)" disabled="@(at <= 0)" @onclick="() => StepAsync(-1)"><Icon Name="ChevronLeft" />Previous</button>
-                <button class="bt-button primary" title="Next page in the binder (Ctrl+Right)" disabled="@(at < 0 || at >= items.Count - 1)" @onclick="() => StepAsync(1)">
+                <button class="bt-button" title="Previous page in the binder (Ctrl+Left)" disabled="@(Step(-1) is null)" @onclick="() => StepAsync(-1)"><Icon Name="ChevronLeft" />Previous</button>
+                <button class="bt-button primary" title="Next page in the binder (Ctrl+Right)" disabled="@(Step(1) is null)" @onclick="() => StepAsync(1)">
                     <Icon Name="ChevronRight" />Next
                 </button>
                 <button class="bt-button" title="Add the page in view to this binder, after the one in hand" disabled="@(!CanAddPage)" @onclick="AddPageAsync"><Icon Name="Plus" />Add this page</button>
@@ -105,7 +110,14 @@ else
                 {
                     @if (row.Section is { } section)
                     {
-                        <div class="bt-eyebrow bt-binderlistsection" @key="(section.Id, true)">@section.Name</div>
+                        <div class="bt-binderlistsection" @key="(section.Id, true)">
+                            <span class="bt-eyebrow">@section.Name</span>
+                            @if (SceneOf(section).Any(i => Role(i) is SoundRole.Music or SoundRole.Ambience))
+                            {
+                                <button class="bt-icon" title="Play this section's sound: its music and ambience take over from what's playing"
+                                        aria-label="@($"Play this section's sound: {section.Name}")" @onclick="() => PlaySectionAsync(section)"><Icon Name="Play" Size="14" /></button>
+                            }
+                        </div>
                     }
                     else if (row.Item is { } item)
                     {
@@ -116,30 +128,34 @@ else
 
             <div class="bt-binderreaderview">
                 @{
-                    // A binder's music plays under the page in hand rather than taking its place, so the map stays up while it plays.
-                    var shown = Shown ?? current;
+                    // A binder's sound plays under the page in hand rather than taking its place, so the map stays up while it plays.
+                    var shown = Shown;
                 }
                 @if (current is null)
                 {
                     <EmptyState Title="This binder has nothing in it yet." Message="Add books and pages to it from your library, or use Add to binder in the reader."
                                 ActionText="Find resources" ActionIcon="LibraryBig" ActionHref="library" />
                 }
-                else if (current.OnlineLink is { } link)
+                else if (shown is null)
                 {
-                    <EmptyState Title="@($"{current.Heading} is a page on {current.OnlinePlace ?? "the web"}.")" Message="Pages owned online open in a tab of their own.">
+                    <EmptyState Title="@($"{current.Heading} is a sound.")" Message="Its button in the list plays it. Pick a page in the list to read while it plays." />
+                }
+                else if (shown.OnlineLink is { } link)
+                {
+                    <EmptyState Title="@($"{shown.Heading} is a page on {shown.OnlinePlace ?? "the web"}.")" Message="Pages owned online open in a tab of their own.">
                         <div class="bt-actions centered">
                             <a class="bt-button primary" href="@link" target="_blank" rel="noopener noreferrer"><Icon Name="ArrowUpRight" />Open it</a>
                         </div>
                     </EmptyState>
                 }
-                else if (!current.CanOpen)
+                else if (!shown.CanOpen)
                 {
-                    <EmptyState Title="@($"{current.Heading} can't be opened right now.")" Message="@(current.Reason ?? "Its file can't be reached.")"
+                    <EmptyState Title="@($"{shown.Heading} can't be opened right now.")" Message="@(shown.Reason ?? "Its file can't be reached.")"
                                 ActionText="Try again" Action="RetryAsync" />
                 }
                 else
                 {
-                    <ReaderView @ref="_reader" EntryId="shown!.EntryId" Item="shown.Id" Page="shown.Id == Item ? Page : null" InBinder="true" PlaceChanged="PlaceChanged"
+                    <ReaderView @ref="_reader" EntryId="shown.EntryId" Item="shown.Id" Page="shown.Id == Item ? Page : null" InBinder="true" PlaceChanged="PlaceChanged"
                                 NotesChanged="NotesChanged" ItemMoved="LoadAsync" PlayInstead="() => PlayMusicAsync(shown)" />
                 }
             </div>
@@ -203,7 +219,35 @@ else
 
     List<BinderItem> Items => _page is { } page ? [.. page.Rows.Select(r => r.Item).OfType<BinderItem>()] : [];
 
-    BinderItem? Current => Items is var items && items.Count > 0 ? items.FirstOrDefault(i => i.Id == Item) ?? items[0] : null;
+    /// <summary>The item in hand: the one the address names, else the first page, so a binder that starts with its music opens on something to read.</summary>
+    BinderItem? Current => Items is var items && items.Count > 0 ? items.FirstOrDefault(i => i.Id == Item) ?? items.FirstOrDefault(i => i.Sound is null) ?? items[0] : null;
+
+    /// <summary>How an item sounds; null for one that isn't a sound.</summary>
+    static SoundRole? Role(BinderItem item) => Enum.TryParse<SoundRole>(item.Sound, out var role) ? role : null;
+
+    /// <summary>The file a sound item plays: a track's own, or the one an album's card plays from.</summary>
+    static long? TrackOf(BinderItem item) =>
+        item.Cover is not { } card ? null : item.CanChooseSound && card.DocumentId > 0 ? card.DocumentId : Player.PlayedFrom(card);
+
+    static SoundCue Cue(BinderItem item) => new(item.Cover?.EntryId ?? item.EntryId, TrackOf(item), item.Volume);
+
+    bool IsSounding(BinderItem item) => Role(item) is { } role && Player.IsSounding(item.Cover?.EntryId ?? item.EntryId, TrackOf(item), role);
+
+    /// <summary>A section's items: the rows under its heading, down to the next one.</summary>
+    IEnumerable<BinderItem> SceneOf(BinderSection section) => _page is not { } page ? []
+        : page.Rows.SkipWhile(r => r.Section?.Id != section.Id).Skip(1).TakeWhile(r => r.Section is null).Select(r => r.Item).OfType<BinderItem>()
+            .Where(i => i is { CanOpen: true, OnlineLink: null });
+
+    /// <summary>The page Next or Previous goes to: the nearest that way that isn't a sound, which its own button plays.</summary>
+    BinderItem? Step(int by)
+    {
+        var items = Items;
+        var at = Current is { } current ? items.FindIndex(i => i.Id == current.Id) : -1;
+        if (at < 0) return null;
+        for (var i = at + by; i >= 0 && i < items.Count; i += by)
+            if (items[i].Sound is null) return items[i];
+        return null;
+    }
 
     /// <summary>Add this page needs a file with pages, or a picture, open in the reader.</summary>
     bool CanAddPage => _place is { Kind: ReaderKinds.Pdf or ReaderKinds.Image };
@@ -232,7 +276,13 @@ else
         }
     }
 
-    protected override void OnInitialized() => Pins.Changed += OnPinsChanged;
+    protected override void OnInitialized()
+    {
+        Pins.Changed += OnPinsChanged;
+        Player.MixChanged += OnMixChanged;
+    }
+
+    void OnMixChanged() => InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -275,39 +325,136 @@ else
 
     Task RetryAsync() => LoadAsync();
 
-    /// <summary>What the reader shows while a track in the binder plays under it: the page that was in hand.</summary>
-    BinderItem? _underMusic;
+    /// <summary>What the reader shows while a sound in the binder is in hand: the page that was in hand before it.</summary>
+    BinderItem? _underSound;
 
-    BinderItem? Shown => Current is { Cover.Plays: true } && _underMusic is { } kept && Items.Any(i => i.Id == kept.Id) ? kept : Current;
+    /// <summary>The page the reader shows: the item in hand, or under a sound the page kept from before; null for a sound with no page under it.</summary>
+    BinderItem? Shown => Current is not { Sound: not null } ? Current : _underSound is { } kept ? Items.FirstOrDefault(i => i.Id == kept.Id) : null;
 
+    /// <summary>
+    /// Picks an item. A page opens in the reader. A sound is only taken in hand, to show how it plays here and how
+    /// loud, and the page being read stays; its own button plays it.
+    /// </summary>
     void Open(BinderItem item)
     {
         if (item.Id == Current?.Id) return;
-        if (item.Cover is { Plays: true } track && Shown is { Cover.Plays: false, CanOpen: true } inHand)
+        if (item.Sound is not null)
         {
-            _underMusic = inHand;
-            _ = PlayMusicAsync(item);
+            if (Shown is { } inHand) _underSound = inHand;
         }
-        else if (item.Cover is not { Plays: true }) _underMusic = null;
-        _place = null;
-        _bookNotes = null;
+        else
+        {
+            _underSound = null;
+            _place = null;
+            _bookNotes = null;
+        }
         Navigation.NavigateTo(Url(item.Id), replace: true);
     }
 
     /// <summary>
-    /// The binder's music as one queue, so Next and Previous in the player step through its songs: each track, and each
-    /// album's tracks, in the binder's order, playing from <paramref name="from"/>.
+    /// An item's own button: music plays from it, with the binder's other music queued after it, or pauses when it is
+    /// the track playing; a loop starts under the music, or fades out when it is one of the loops; a one-shot plays
+    /// once over everything.
+    /// </summary>
+    Task PlaySoundAsync(BinderItem item)
+    {
+        var cue = Cue(item);
+        return Role(item) switch
+        {
+            SoundRole.Ambience when IsSounding(item) && cue.DocumentId is { } track => Player.StopLoopAsync(track),
+            SoundRole.Ambience => Player.LoopAsync(cue.EntryId, cue.DocumentId, cue.Volume),
+            SoundRole.OneShot => Player.PlayOnceAsync(cue.EntryId, cue.DocumentId, cue.Volume / 100),
+            SoundRole.Music when IsSounding(item) || IsPaused(item) => Player.PlayPauseAsync(),
+            SoundRole.Music => PlayMusicAsync(item),
+            _ => Task.CompletedTask,
+        };
+    }
+
+    /// <summary>The item is the music in the player, paused: its button plays it on from where it stopped.</summary>
+    bool IsPaused(BinderItem item) => !Player.IsPlaying && Player.IsCurrent(item.Cover?.EntryId ?? item.EntryId, TrackOf(item));
+
+    /// <summary>
+    /// The binder's music as one queue, so Next and Previous in the player step through its songs and never land on a
+    /// loop or a one-shot: each music track, and each album's tracks, in the binder's order, playing from
+    /// <paramref name="from"/>.
     /// </summary>
     Task PlayMusicAsync(BinderItem from)
     {
-        var songs = Items.Where(i => i.Id == from.Id || i is { CanOpen: true, OnlineLink: null, Cover.Plays: true }).ToList();
-        var items = songs.Select(i => (i.Cover?.EntryId ?? i.EntryId, PlayedFrom(i))).ToList();
-        return Player.PlayAsync(items, _page?.Title, songs.FindIndex(i => i.Id == from.Id));
+        var songs = Items.Where(i => i.Id == from.Id || (Role(i) == SoundRole.Music && i is { CanOpen: true, OnlineLink: null })).ToList();
+        return Player.PlayAsync([.. songs.Select(Cue)], _page?.Title, songs.FindIndex(i => i.Id == from.Id));
     }
 
-    // A file in an album on a card of its own plays from that file, as the card does.
-    static long? PlayedFrom(BinderItem item) =>
-        item.Cover is { } card && card.Id != card.EntryId.ToString(System.Globalization.CultureInfo.InvariantCulture) && card.DocumentId > 0 ? card.DocumentId : null;
+    /// <summary>
+    /// Play this section's sound, a change of scene: the music cross-fades to the section's music, or fades out when
+    /// it has none, and the loops become the section's, each at its volume. Its one-shots wait in the list.
+    /// </summary>
+    Task PlaySectionAsync(BinderSection section)
+    {
+        var scene = SceneOf(section).ToList();
+        return Player.PlaySceneAsync([.. scene.Where(i => Role(i) == SoundRole.Music).Select(Cue)], _page?.Title,
+            [.. scene.Where(i => Role(i) == SoundRole.Ambience).Select(Cue)]);
+    }
+
+    // How a sound plays in this binder, and how loud: shown at once, and saved once a dragged volume has come to rest.
+
+    CancellationTokenSource? _soundSave;
+    BinderItem? _soundUnsaved;
+
+    Task PlayAsAsync(BinderItem item, SoundRole role)
+    {
+        if (!item.CanChooseSound || Role(item) == role) return Task.CompletedTask;
+        var wasLooping = Role(item) == SoundRole.Ambience && IsSounding(item);
+        var changed = Replace(item, item with { Sound = role.ToString(), PlayAs = role.ToString() });
+        // A loop that stopped being a loop stops.
+        return Task.WhenAll(SaveSoundAsync(changed), wasLooping && TrackOf(item) is { } track ? Player.StopLoopAsync(track) : Task.CompletedTask);
+    }
+
+    async Task VolumeAsync(BinderItem item, ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var volume)) return;
+        var changed = Replace(item, item with { Volume = Math.Clamp(volume, 0, 100) });
+        // A loop that is playing follows its volume as it is dragged.
+        if (Role(changed) == SoundRole.Ambience && TrackOf(changed) is { } track && Player.Loops.FirstOrDefault(l => l.Track.DocumentId == track) is { } loop)
+            await Player.SetLoopVolumeAsync(loop, changed.Volume);
+        if (_soundUnsaved is { } other && other.Id != changed.Id) await SaveSoundAsync(other);
+        _soundUnsaved = changed;
+        _soundSave?.Cancel();
+        var save = _soundSave = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(400, save.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        await SaveSoundAsync(changed);
+    }
+
+    BinderItem Replace(BinderItem item, BinderItem with)
+    {
+        if (_page is { } page) _page = page with { Rows = [.. page.Rows.Select(r => r.Item?.Id == item.Id ? r with { Item = with } : r)] };
+        if (_underSound?.Id == item.Id) _underSound = with;
+        return with;
+    }
+
+    async Task SaveSoundAsync(BinderItem item)
+    {
+        if (_soundUnsaved?.Id == item.Id)
+        {
+            _soundSave?.Cancel();
+            _soundSave = null;
+            _soundUnsaved = null;
+        }
+        try
+        {
+            await BindersApi.SetBinderItemSoundAsync(item.Id, item.PlayAs, item.Volume == 100 ? null : item.Volume);
+        }
+        catch (Exception e) when (e is ApiProblemException or HttpRequestException)
+        {
+            _problem = new ActionResult("How that sound plays couldn't be saved just now. Change it again in a moment.");
+        }
+    }
 
     /// <summary>The binder at an item, and the page in view there, in this window or a window of its own.</summary>
     string Url(long? item, int? page = null, bool? popout = null)
@@ -410,9 +557,7 @@ else
 
     Task StepAsync(int by)
     {
-        var items = Items;
-        var at = Current is { } current ? items.FindIndex(i => i.Id == current.Id) : -1;
-        if (at + by >= 0 && at + by < items.Count) Open(items[at + by]);
+        if (Step(by) is { } to) Open(to);
         return Task.CompletedTask;
     }
 
@@ -532,6 +677,8 @@ else
     public async ValueTask DisposeAsync()
     {
         Pins.Changed -= OnPinsChanged;
+        Player.MixChanged -= OnMixChanged;
+        if (_soundUnsaved is { } unsaved) await SaveSoundAsync(unsaved);
         await SaveNotesAsync();
         if (_module is not null)
         {
@@ -548,7 +695,9 @@ else
 
     RenderFragment Row(BinderItem item, bool isCurrent) => __builder =>
     {
-        <div class="bt-binderrow @(isCurrent ? "current" : "") @(item.Dimmed ? "dimmed" : "")" @key="(item.Id, false)">
+        var role = Role(item);
+        var sounding = role is not null && IsSounding(item);
+        <div class="bt-binderrow @(isCurrent ? "current" : "") @(item.Dimmed ? "dimmed" : "") @(role is null ? "" : "sound")" @key="(item.Id, false)">
             <button class="bt-binderrowopen" aria-label="@item.Heading" aria-current="@(isCurrent ? "true" : null)" @onclick="() => Open(item)"
                     @ondblclick="() => Rename(item)" @onkeydown="e => RowKey(item, e)">
                 <span class="bt-bindernumber">@item.Number</span>
@@ -562,6 +711,12 @@ else
                         <span class="bt-binderrowheading">@item.Heading</span>
                     }
                     <span class="bt-small bt-binderwhere">@item.Where</span>
+                    @if (role is { } plays)
+                    {
+                        <span class="bt-small bt-bindersound @(sounding ? "on" : "")">
+                            <Icon Name="@(plays switch { SoundRole.Ambience => "AudioLines", SoundRole.OneShot => "Zap", _ => "Music" })" Size="12" />@SoundRoles.Name(plays)@(sounding ? " · playing" : "")
+                        </span>
+                    }
                     @if (item.Note.Length > 0) { <span class="bt-small">@item.Note</span> }
                     @if (item.Reason is { } reason) { <span class="bt-small bt-binderrowreason @(item.Changed ? "changed" : "")">@reason</span> }
                 </span>
@@ -576,6 +731,41 @@ else
             {
                 <button class="bt-icon bt-binderrowrename" title="Rename (F2)" aria-label="Rename" @onclick="() => Rename(item)"><Icon Name="Pencil" Size="13" /></button>
             }
+            @if (role is { } playsAs)
+            {
+                // Sounding, the button is how it stops: music pauses, a loop fades out.
+                var action = SoundRoles.Action(playsAs, sounding);
+                <button class="bt-icon bt-binderrowplay @(sounding ? "on" : "")" title="@action" aria-label="@action" disabled="@(!item.CanOpen)" @onclick="() => PlaySoundAsync(item)">
+                    <Icon Name="@(!sounding ? "Play" : playsAs == SoundRole.Music ? "Pause" : "X")" Size="14" />
+                </button>
+                @if (isCurrent)
+                {
+                    <div class="bt-bindersoundpanel">
+                        @if (item.CanChooseSound)
+                        {
+                            <span class="bt-small">Play as</span>
+                            <div class="bt-segments" role="group" aria-label="Play as">
+                                @foreach (var (choice, tip) in PlayAsChoices)
+                                {
+                                    <button class="@(playsAs == choice ? "on" : "")" aria-pressed="@(playsAs == choice)" title="@tip" @onclick="() => PlayAsAsync(item, choice)">@SoundRoles.Name(choice)</button>
+                                }
+                            </div>
+                        }
+                        <label class="bt-bindersoundvolume">
+                            <span class="bt-small">Volume</span>
+                            <input type="range" class="bt-range" min="0" max="100" step="1" value="@item.Volume.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                   title="How loud it plays in this binder" @oninput="e => VolumeAsync(item, e)" @onkeydown:stopPropagation="true" />
+                        </label>
+                    </div>
+                }
+            }
         </div>
     };
+
+    static readonly (SoundRole Role, string Tip)[] PlayAsChoices =
+    [
+        (SoundRole.Music, "Plays in the player, with the binder's other music after it"),
+        (SoundRole.Ambience, "Loops under the music until you fade it out"),
+        (SoundRole.OneShot, "Plays once over everything else"),
+    ];
 }

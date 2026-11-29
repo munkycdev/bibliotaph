@@ -158,11 +158,31 @@ public sealed partial class ProcessingSectionViewModel(SourceRootStore roots, Li
 /// Settings > Preferences: light, dark or as Windows is; whether Bibliotaph opens on Home or the Library; and whether
 /// every unconfirmed suggestion waits in Needs review, or only those worth a second look.
 /// </summary>
+/// <summary>One length the cross-fade can have, as a segment: "Off", "1 s", "3 s".</summary>
+public sealed class CrossFadeChoiceViewModel(int seconds, PlayerViewModel player) : ObservableObject
+{
+    public int Seconds { get; } = seconds;
+
+    public string Label { get; } = seconds == 0 ? "Off" : $"{seconds} s";
+
+    /// <summary>Read aloud, where "3 s" alone says little.</summary>
+    public string Name { get; } = seconds == 0 ? "No cross-fade" : seconds == 1 ? "1 second" : $"{seconds} seconds";
+
+    public bool IsChosen
+    {
+        get => player.CrossFadeSeconds == Seconds;
+        set { if (value) player.CrossFadeSeconds = Seconds; }
+    }
+
+    public void Refresh() => OnPropertyChanged(nameof(IsChosen));
+}
+
 public sealed partial class PreferencesSectionViewModel(IThemeService theme, SettingsStore settings, ReviewService review, TourViewModel tour,
-    ILogger<PreferencesSectionViewModel> log) : SettingsSectionViewModel
+    PlayerViewModel player, ILogger<PreferencesSectionViewModel> log) : SettingsSectionViewModel
 {
     bool _loading;
     bool _reviewAll;
+    IReadOnlyList<CrossFadeChoiceViewModel>? _crossFades;
 
     public override SettingsSection Section => SettingsSection.Preferences;
     public override string Label => "Preferences";
@@ -198,6 +218,10 @@ public sealed partial class PreferencesSectionViewModel(IThemeService theme, Set
         get => !StartOnLibrary;
         set { if (value) StartOnLibrary = false; }
     }
+
+    /// <summary>How long one sound takes to give way to the next when you change it yourself: Off, then a few lengths.</summary>
+    public IReadOnlyList<CrossFadeChoiceViewModel> CrossFades =>
+        _crossFades ??= [.. SoundMix.CrossFadeChoices.Select(seconds => new CrossFadeChoiceViewModel(seconds, player))];
 
     /// <summary>Needs review gets only what sources disagree about, and missing titles (the default).</summary>
     public bool ReviewWhenUnsure
@@ -235,6 +259,8 @@ public sealed partial class PreferencesSectionViewModel(IThemeService theme, Set
         _reviewAll = await review.GetReviewAllAsync();
         OnPropertyChanged(nameof(ReviewWhenUnsure));
         OnPropertyChanged(nameof(ReviewEverything));
+        await player.ReadyAsync();
+        foreach (var choice in CrossFades) choice.Refresh();
     }
 
     public override void Unload() => theme.Changed -= OnThemeChanged;

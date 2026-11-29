@@ -108,16 +108,42 @@ Playing** in the toolbar: click the title for the controls, the queue and the am
   album to this track, and back.
 - Drag the position to move through the track, and the volume to set how loud the music is.
 - **Up next** lists the album's tracks; click one to play it.
-- **Loop this track as ambience** moves the track playing to a loop of its own under the music, such as rain or a
-  tavern's noise under a battle theme. The ambience has its own pause, volume and stop. One track loops at a time.
+- **Fade out everything** brings the music, the ambience and any sound effect down to silence together. The queue
+  stays where it is, so **Play** brings the music back.
 - **Stop and close the player** (the cross at the end, also on the Mac's Now Playing) stops everything.
 
 The keyboard's media keys, Windows' media controls, the Mac's Now Playing in Control Centre, and a phone's lock screen
-on the web all reach the music, and show its title, artist and cover. The ambience stays out of them.
+on the web all reach the music, and show its title, artist and cover. The ambience and sound effects stay out of them.
 
-In a binder, a track plays in the player without taking the reader off the page you're on, so a session's music can be
-an item next to its handouts. The binder's songs are one queue: **Next** and **Previous** in the player step through
-them in the binder's order, an album's tracks included.
+### Three ways a sound plays
+
+- **Music** plays in the player, one track after another.
+- **Ambience** loops under the music until you fade it out, such as rain or a tavern's noise under a battle theme. Up
+  to three sounds loop at once. Start a fourth and it takes the place of the one that has played longest.
+- **A one-shot** plays once over everything else and leaves the music and the ambience as they are: a door, a
+  thunderclap, a scream. Two can overlap; a third cuts the oldest short.
+
+Opening a track plays it as music. To play it another way, right-click it in the Library: **Loop as ambience** or
+**Play once over the music**. **Loop this track as ambience** in the player moves the track playing to the ambience,
+and the music goes on to the next track.
+
+While anything loops, the player shows **Ambience** with how many, such as "Ambience · 2". The button beside it pauses
+and plays all the loops together. Click **Ambience** for the list: each loop has its own volume and a cross that fades
+it out. On the Mac the list is in the Now Playing popover.
+
+### Cross-fade
+
+When you change the music yourself (another track, another album, **Next**, a binder's section), the sound you leave
+fades out as the new one fades in. A track that ends by itself goes straight into the next, so an album plays as it
+was recorded. Play, pause and stop always fade for a moment, so nothing clicks or cuts off.
+
+**Cross-fade** in **Settings > Preferences** sets how long: **Off**, 1, 3 (to begin with), 5 or 10 seconds. Each PC,
+Mac and browser keeps its own.
+
+### In a binder
+
+A sound in a binder has its own play button in the list, and says how it plays. A binder's section can start all its
+sound at once, as a scene. See [Sound in a binder](binders.md#sound-in-a-binder).
 
 Bibliotaph plays MP3, M4A (AAC), FLAC and WAV everywhere. Ogg Vorbis and Opus files play in the web app in most
 browsers; on Windows they need Microsoft's free Web Media Extensions from the Microsoft Store, and the Mac can't play

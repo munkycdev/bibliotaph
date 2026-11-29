@@ -1,4 +1,4 @@
-@* A book's right-click menu: open it, open its page where it's owned online, its details, Ask
+@* A book's right-click menu: open it, loop a track as ambience or play it once, open its page where it's owned online, its details, Ask
    this book, favorite, pin, Catalogued wrong…, download a file Bibliotaph can't read, Forget its text or Read it again,
    add it to a collection or a binder, and take a book owned elsewhere out of the library. Add to collection and Add to
    binder open their lists in the same menu, read as they open. *@
@@ -42,6 +42,12 @@
         @if (Book.OnlineLink is { } online && !Book.Elsewhere)
         {
             <a class="bt-menuitem" role="menuitem" href="@online" target="_blank" rel="noopener noreferrer" title="@online" @onclick="Closed">Open on @(Book.OnlineLabel ?? "the web")</a>
+        }
+        @if (Book.Track)
+        {
+            @* One audio file: Open plays it as music, and these play it the other two ways. *@
+            <button class="bt-menuitem" role="menuitem" title="Loops under the music until you fade it out" @onclick="LoopAsync">Loop as ambience</button>
+            <button class="bt-menuitem" role="menuitem" title="A sound effect: the music and the ambience go on under it" @onclick="PlayOnceAsync">Play once over the music</button>
         }
         <button class="bt-menuitem" role="menuitem" @onclick="() => Run(Details)">Details<span class="bt-gesture">Enter</span></button>
         @if (Book.HasText && Activity.Current?.Ask == true)
@@ -108,6 +114,18 @@
             await Player.PlayAsync(Book);
         }
         else Navigation.NavigateTo(ReaderUrl.For(Book));
+    }
+
+    async Task LoopAsync()
+    {
+        await Closed.InvokeAsync();
+        await Player.LoopAsync(Book.EntryId, Player.PlayedFrom(Book));
+    }
+
+    async Task PlayOnceAsync()
+    {
+        await Closed.InvokeAsync();
+        await Player.PlayOnceAsync(Book.EntryId, Player.PlayedFrom(Book));
     }
 
     async Task OpenInNewWindowAsync()

@@ -20,7 +20,9 @@ namespace Bibliotaph.Presentation.ViewModels;
 /// which are renamed in the list (F2). Edit binder opens the list page for sections, order and notes. Pop out moves
 /// the whole binder to a window of its own, one window per binder. At hand opens a page of a binder kept at hand in a
 /// reader window, so the page in hand stays put. When the next page is in another book, that book is opened ahead of
-/// time with the page drawn, so Next shows it at once.
+/// time with the page drawn, so Next shows it at once. The binder's audio items are its sound cues: each plays from
+/// its own button as music, a loop or once, a section's heading plays its music and loops as a scene, and Next and
+/// Previous pass over them, so a sound only plays when it is asked for.
 /// </summary>
 public sealed partial class SessionReaderViewModel : PageViewModel
 {
@@ -35,6 +37,11 @@ public sealed partial class SessionReaderViewModel : PageViewModel
     readonly ILogger<SessionReaderViewModel> _log;
     readonly IUiThread _ui;
     readonly UiTimer _notesTimer;
+    readonly UiTimer _soundTimer;
+    // The sound items whose role or volume changed and aren't saved yet: a dragged volume saves once it rests.
+    readonly HashSet<SessionItemRow> _soundDirty = [];
+    // Each sound item's tracks, by the item: one for a track, an album's for an album. Filled as the list is shown.
+    readonly Dictionary<long, IReadOnlyList<long>> _tracks = [];
     int _version;
     int _ownWrites;
     bool _notesDirty;
@@ -57,6 +64,7 @@ public sealed partial class SessionReaderViewModel : PageViewModel
         _readers = readers;
         _log = log;
         _notesTimer = new UiTimer(ui, time, TimeSpan.FromMilliseconds(700), repeat: false, SaveNotesAsync);
+        _soundTimer = new UiTimer(ui, time, TimeSpan.FromMilliseconds(400), repeat: false, SaveSoundAsync);
     }
 
     public long PackId { get; set; }
@@ -122,9 +130,15 @@ public sealed partial class SessionReaderViewModel : PageViewModel
     IReadOnlyList<SessionItemRow> Items => [.. Rows.OfType<SessionItemRow>()];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Counter), nameof(IsOutsideItem))]
+    [NotifyPropertyChangedFor(nameof(Counter), nameof(IsOutsideItem), nameof(CurrentSound))]
     [NotifyCanExecuteChangedFor(nameof(NextItemCommand), nameof(PreviousItemCommand), nameof(BackToItemCommand))]
     public partial SessionItemRow? Current { get; private set; }
+
+    /// <summary>The item in hand when it is a sound, for Play as and Volume above its note; null for a page.</summary>
+    public SessionItemRow? CurrentSound => Current is { IsSound: true } sound ? sound : null;
+
+    /// <summary>The player is there to play the binder's sound: without one the items show no buttons.</summary>
+    public bool HasPlayer => _player is not null;
 
     partial void OnCurrentChanged(SessionItemRow? oldValue, SessionItemRow? newValue)
     {
@@ -165,7 +179,7 @@ public sealed partial class SessionReaderViewModel : PageViewModel
             if (Current is not { } current) return "";
             var items = Items;
             var index = items.ToList().FindIndex(i => i.Id == current.Id);
-            var pages = current.Item.Range is null ? "Whole book" : SessionItemRow.Pages(current.Item.Range);
+            var pages = current.IsSound ? current.SoundName : current.Item.Range is null ? "Whole book" : SessionItemRow.Pages(current.Item.Range);
             return $"{pages} · {(index + 1).ToString("N0", CultureInfo.CurrentCulture)} of {items.Count.ToString("N0", CultureInfo.CurrentCulture)}";
         }
     }
@@ -210,6 +224,11 @@ public sealed partial class SessionReaderViewModel : PageViewModel
         _pins.Changed -= OnPinsChanged;
         _pins.Changed += OnPinsChanged;
         OnPropertyChanged(nameof(PinLabel));
+        if (_player is { } player)
+        {
+            player.MixChanged -= OnMixChanged;
+            player.MixChanged += OnMixChanged;
+        }
         HasAtHand = _directory.HasAtHandBesides(PackId);
         var version = ++_version;
         try
@@ -244,7 +263,8 @@ public sealed partial class SessionReaderViewModel : PageViewModel
                 else await OpenAsync(again);
                 ReadAheadAsync().FireAndForget();
             }
-            else if (items.Count > 0) await OpenAsync(items[0]);
+            // A binder opens at its first page, not at a sound that came before it.
+            else if (items.Count > 0) await OpenAsync(items.FirstOrDefault(i => !i.IsSound) ?? items[0]);
             else
             {
                 ShowOnline(null);
@@ -281,10 +301,16 @@ public sealed partial class SessionReaderViewModel : PageViewModel
         Rows.Clear();
         foreach (var row in rows ?? [])
         {
-            if (row is SessionItemRow item) item.Edited += OnItemEdited;
+            if (row is SessionItemRow item)
+            {
+                item.Edited += OnItemEdited;
+                item.SoundEdited += OnSoundEdited;
+            }
             Rows.Add(row);
         }
         HasItems = Items.Count > 0;
+        MarkSections();
+        RefreshSoundAsync().FireAndForget();
         return true;
     }
 
@@ -296,9 +322,11 @@ public sealed partial class SessionReaderViewModel : PageViewModel
         // Changes made while the page is away are picked up by the next load, not by a refresh racing it.
         IsLoaded = false;
         _sessions.Changed -= OnSessionsChanged;
+        _player?.MixChanged -= OnMixChanged;
         Viewer.Unload();
         Online?.Unload();
         if (_notesDirty) SaveNotesAsync().FireAndForget();
+        if (_soundDirty.Count > 0) SaveSoundAsync().FireAndForget();
     }
 
     public override async Task CloseWindowAsync()
@@ -307,7 +335,9 @@ public sealed partial class SessionReaderViewModel : PageViewModel
         _directory.Changed -= OnDirectoryChanged;
         _pins.Changed -= OnPinsChanged;
         _sessions.Changed -= OnSessionsChanged;
+        _player?.MixChanged -= OnMixChanged;
         if (_notesDirty) await SaveNotesAsync();
+        if (_soundDirty.Count > 0) await SaveSoundAsync();
         Online?.Unload();
         await Viewer.CloseWindowAsync();
     }
@@ -356,7 +386,7 @@ public sealed partial class SessionReaderViewModel : PageViewModel
                     ReadAheadAsync().FireAndForget();
                 }
             }
-            else if (items.Count > 0) await OpenAsync(items[0]);
+            else if (items.Count > 0) await OpenAsync(items.FirstOrDefault(i => !i.IsSound) ?? items[0]);
             else
             {
                 Current = null;
@@ -430,19 +460,27 @@ public sealed partial class SessionReaderViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(CanGoNext))]
     Task NextItem() => StepAsync(1);
 
-    bool CanGoNext() => Current is { } current && Items is var items && items.Count > 0 && items[^1].Id != current.Id;
+    bool CanGoNext() => Step(1) is not null;
 
     [RelayCommand(CanExecute = nameof(CanGoPrevious))]
     Task PreviousItem() => StepAsync(-1);
 
-    bool CanGoPrevious() => Current is { } current && Items is [var first, ..] && first.Id != current.Id;
+    bool CanGoPrevious() => Step(-1) is not null;
 
-    Task StepAsync(int by)
+    Task StepAsync(int by) => Step(by) is { } next ? OpenAsync(next) : Task.CompletedTask;
+
+    /// <summary>
+    /// The page a step from the item in hand reaches. Sounds are passed over: paging through a binder never plays
+    /// one, least of all on the way back.
+    /// </summary>
+    SessionItemRow? Step(int by)
     {
         var items = Items.ToList();
         var index = Current is { } current ? items.FindIndex(i => i.Id == current.Id) : -1;
-        var next = index + by;
-        return next >= 0 && next < items.Count ? OpenAsync(items[next]) : Task.CompletedTask;
+        if (index < 0) return null;
+        for (var at = index + by; at >= 0 && at < items.Count; at += by)
+            if (!items[at].IsSound) return items[at];
+        return null;
     }
 
     /// <summary>The item at its first page again, after the reader went elsewhere in the book.</summary>
@@ -455,6 +493,13 @@ public sealed partial class SessionReaderViewModel : PageViewModel
     {
         Current = row;
         _currentId = row.Id;
+        // A sound is picked, for its Play as and Volume, and the page in hand stays up: its own button plays it.
+        if (row.IsSound && _player is not null)
+        {
+            if (Viewer.ShowEmptyState && Online is null)
+                Viewer.ShowUnavailable($"{row.Heading} is a sound.", "Play it from its button in the list. The page you have open stays up while it plays.");
+            return;
+        }
         if (row.OpensOnline)
         {
             if (SessionPackRows.OnlineRequest(row) is { } online && await _online.OpensInAppAsync() && _online.HasBrowser)
@@ -482,37 +527,169 @@ public sealed partial class SessionReaderViewModel : PageViewModel
             var request = await SessionPackRows.RequestAsync(row, Pack?.Title ?? "", _queries);
             if (Current != row) return;
             if (request is null) Viewer.ShowUnavailable($"{row.Heading} can't be opened right now.", "Its file can't be reached.");
-            // A binder's music plays under the page in hand rather than taking its place, so the map stays up while it plays.
-            else if (request.IsAudio && _player is { } player)
-            {
-                if (Viewer.ShowEmptyState) Viewer.ShowPlaying();
-                await PlayMusicAsync(player, row, request);
-            }
             else await Viewer.ShowAsync(request);
         }
         if (Current == row) ReadAheadAsync().FireAndForget();
     }
 
     /// <summary>
-    /// The binder's music as one queue, so Next and Previous in the player step through its songs: each track, and each
-    /// album's tracks, in the binder's order, playing from <paramref name="from"/>.
+    /// An item's own button: music plays from it, with the binder's other music queued after it, or pauses when it is
+    /// the track playing; a loop starts under the music, or fades out when it is one of the loops; a one-shot plays
+    /// once over everything.
     /// </summary>
-    async Task PlayMusicAsync(PlayerViewModel player, SessionItemRow from, ViewerRequest request)
+    [RelayCommand]
+    async Task PlaySound(SessionItemRow row)
+    {
+        if (_player is not { } player || row.Sound is not { } role || !row.CanOpen) return;
+        try
+        {
+            var tracks = await TracksOfAsync(row);
+            if (tracks.Count == 0) return;
+            switch (role)
+            {
+                case SoundRole.Ambience when player.IsSounding(tracks[0], SoundRole.Ambience):
+                    player.StopLoop(tracks[0]);
+                    break;
+                case SoundRole.Ambience:
+                    await player.LoopAsAmbienceAsync(tracks[0], Pack?.Title, row.SoundVolume);
+                    break;
+                case SoundRole.OneShot:
+                    await player.PlayOnceAsync(tracks[0], row.SoundVolume / 100);
+                    break;
+                case SoundRole.Music when player.Current is { } playing && tracks.Contains(playing.DocumentId):
+                    await player.PlayPauseCommand.ExecuteAsync(null);
+                    break;
+                default:
+                    await PlayMusicAsync(player, row);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "Playing a sound of binder {PackId} failed", PackId);
+        }
+    }
+
+    /// <summary>
+    /// Play this section's sound, a change of scene: the music cross-fades to the section's music, or fades out when
+    /// it has none, and the loops become the section's, each at its volume. Its one-shots wait in the list.
+    /// </summary>
+    [RelayCommand]
+    async Task PlaySection(SessionSectionRow section)
+    {
+        if (_player is not { } player) return;
+        try
+        {
+            var rows = Items.Where(i => i.Item.SectionId == section.Id && i.CanOpen).ToList();
+            var (music, levels) = await MusicOfAsync(rows);
+            var loops = new List<(long, double)>();
+            foreach (var row in rows.Where(r => r.Sound == SoundRole.Ambience))
+                if (await TracksOfAsync(row) is [var track, ..]) loops.Add((track, row.SoundVolume));
+            await player.PlaySceneAsync(music, levels, Pack?.Title, loops);
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "Playing a section of binder {PackId} failed", PackId);
+        }
+    }
+
+    /// <summary>
+    /// The binder's music as one queue, so Next and Previous in the player step through its songs and never land on
+    /// a loop or a one-shot: each music track, and each album's tracks, in the binder's order, playing from
+    /// <paramref name="from"/>.
+    /// </summary>
+    async Task PlayMusicAsync(PlayerViewModel player, SessionItemRow from)
+    {
+        var (tracks, levels) = await MusicOfAsync([.. Items.Where(r => r == from || (r.Sound == SoundRole.Music && r.CanOpen))]);
+        var own = await TracksOfAsync(from);
+        if (tracks.Count == 0) return;
+        await player.PlayAsync(tracks, Pack?.Title, own.Count == 0 ? 0 : Math.Max(0, tracks.IndexOf(own[0])), levels);
+    }
+
+    /// <summary>The music among these items, in order, with how loud each track plays where its item saved a volume.</summary>
+    async Task<(List<long> Tracks, Dictionary<long, double> Levels)> MusicOfAsync(IReadOnlyList<SessionItemRow> rows)
     {
         var tracks = new List<long>();
-        long? start = null;
-        foreach (var row in Items.Where(r => r == from || r.CanOpen && !r.OpensOnline && r.Cover?.Entry is { } entry && (entry.IsAlbum || SourceFormats.IsAudio(entry.Format))))
+        var levels = new Dictionary<long, double>();
+        foreach (var row in rows.Where(r => r.Sound == SoundRole.Music))
         {
-            var its = row == from ? request : await SessionPackRows.RequestAsync(row, Pack?.Title ?? "", _queries);
-            if (its is null || !its.IsAudio) continue;
-            IEnumerable<long> songs = its.Pack is { } pack ? pack.Where(p => p.IsAudio).Select(p => p.DocumentId) : [its.DocumentId];
-            if (row == from) start = its.Pack is null || its.Pack.Any(p => p.IsAudio && p.DocumentId == its.DocumentId) ? its.DocumentId : songs.FirstOrDefault();
             // A song in the binder twice plays once, where it first comes.
-            tracks.AddRange(songs.Where(id => !tracks.Contains(id)));
+            foreach (var track in (await TracksOfAsync(row)).Where(t => !tracks.Contains(t)))
+            {
+                tracks.Add(track);
+                levels[track] = row.SoundVolume / 100;
+            }
         }
-        if (Current != from) return;
-        if (tracks.Count < 2 || start is not { } first) await player.PlayAsync(request);
-        else await player.PlayAsync(tracks, Pack?.Title, Math.Max(0, tracks.IndexOf(first)));
+        return (tracks, levels);
+    }
+
+    /// <summary>A sound item's tracks: its own, or its album's in order. None for an item that can't open.</summary>
+    async Task<IReadOnlyList<long>> TracksOfAsync(SessionItemRow row)
+    {
+        if (_tracks.TryGetValue(row.Id, out var known)) return known;
+        var request = row.IsSound ? await SessionPackRows.RequestAsync(row, Pack?.Title ?? "", _queries) : null;
+        IReadOnlyList<long> tracks = request is not { IsAudio: true } ? []
+            : request.Pack is { } pack ? [.. pack.Where(p => p.IsAudio).Select(p => p.DocumentId)] : [request.DocumentId];
+        _tracks[row.Id] = tracks;
+        return tracks;
+    }
+
+    /// <summary>Finds each sound item's tracks, then marks the ones sounding now.</summary>
+    async Task RefreshSoundAsync()
+    {
+        _tracks.Clear();
+        if (_player is null) return;
+        var version = _version;
+        foreach (var row in Items.Where(i => i.IsSound && i.CanOpen))
+        {
+            await TracksOfAsync(row);
+            if (version != _version) return;
+        }
+        MarkSounding();
+    }
+
+    void OnMixChanged(object? sender, EventArgs e) => MarkSounding();
+
+    /// <summary>The items that are the music playing or one of the loops show it in the list.</summary>
+    void MarkSounding()
+    {
+        if (_player is not { } player) return;
+        foreach (var row in Items.Where(i => i.Sound is not null))
+            row.IsSounding = row.Sound is { } role && _tracks.TryGetValue(row.Id, out var tracks) && tracks.Any(t => player.IsSounding(t, role));
+    }
+
+    /// <summary>A section with music or ambience in it offers Play this section's sound.</summary>
+    void MarkSections()
+    {
+        var items = Items;
+        foreach (var section in Rows.OfType<SessionSectionRow>())
+            section.HasSound = _player is not null && items.Any(i => i.Item.SectionId == section.Id && i.CanOpen && i.Sound is SoundRole.Music or SoundRole.Ambience);
+    }
+
+    void OnSoundEdited(object? sender, EventArgs e)
+    {
+        if (sender is not SessionItemRow row) return;
+        _soundDirty.Add(row);
+        _soundTimer.Start();
+        MarkSections();
+        // A loop that is playing follows its volume as it is dragged; one that stopped being a loop stops.
+        if (_player is not { } player || !_tracks.TryGetValue(row.Id, out var tracks) || tracks is not [var track, ..]) return;
+        if (!player.IsSounding(track, SoundRole.Ambience)) return;
+        if (row.Sound == SoundRole.Ambience) player.LoopAsAmbienceAsync(track, volume: row.SoundVolume).FireAndForget();
+        else player.StopLoop(track);
+    }
+
+    /// <summary>Saves how the changed sound items play, once a dragged volume has come to rest.</summary>
+    async Task SaveSoundAsync()
+    {
+        _soundTimer.Stop();
+        var rows = _soundDirty.ToList();
+        _soundDirty.Clear();
+        foreach (var row in rows)
+        {
+            var volume = (int)Math.Round(Math.Clamp(row.SoundVolume, 0, 100));
+            await RunAsync(() => _sessions.UpdateItemSoundAsync(row.Id, row.ChosenSound, volume == 100 ? null : volume), "Saving how the item plays failed");
+        }
     }
 
     /// <summary>The online reader at <paramref name="request"/>'s page, in the reader's place.</summary>
@@ -536,9 +713,10 @@ public sealed partial class SessionReaderViewModel : PageViewModel
     /// </summary>
     async Task ReadAheadAsync()
     {
-        var items = Items;
+        // The pages only: Next passes over the sounds between them.
+        var items = Items.Where(i => !i.IsSound).ToList();
         var at = Current;
-        var index = at is { } current ? items.ToList().FindIndex(i => i.Id == current.Id) : -1;
+        var index = at is { } current ? items.FindIndex(i => i.Id == current.Id) : -1;
         var ahead = items.Select(i => new ReadAheadItem(i.Target.DocumentId, i.CanOpen, OpensAsImage(i))).ToList();
         if (ReadAhead.Next(ahead, index, Viewer.Here()?.DocumentId) is not { } next)
         {
