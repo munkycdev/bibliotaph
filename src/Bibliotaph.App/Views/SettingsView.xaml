@@ -109,6 +109,32 @@
             </StackPanel>
           </DockPanel>
         </Border>
+        <!-- Cross-fade: how long one sound takes to give way to the next when you change it yourself. -->
+        <Border BorderBrush="{DynamicResource Bt.Line}" BorderThickness="0,0,0,1" Padding="0,18">
+          <DockPanel>
+            <Border DockPanel.Dock="Right" Style="{StaticResource Bt.SegmentGroup}" VerticalAlignment="Center">
+              <ItemsControl x:Name="CrossFade" ItemsSource="{Binding CrossFades}" Focusable="False" AutomationProperties.Name="Cross-fade"
+                            KeyboardNavigation.DirectionalNavigation="Cycle">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <RadioButton Style="{StaticResource Bt.Segment}" GroupName="CrossFade" Content="{Binding Label}" IsChecked="{Binding IsChosen}"
+                                 AutomationProperties.Name="{Binding Name}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+              <TextBlock Text="Cross-fade" Style="{StaticResource Text.Row}" />
+              <TextBlock Text="How long one sound takes to give way to the next when you change the music or a section's sound. An album still plays straight from track to track. Kept for this PC."
+                         Style="{StaticResource Text.Small}" Margin="0,4,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
         <!-- What waits in Needs review. -->
         <Border BorderBrush="{DynamicResource Bt.Line}" BorderThickness="0,0,0,1" Padding="0,18">
           <DockPanel>

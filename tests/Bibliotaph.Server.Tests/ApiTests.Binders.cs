@@ -107,6 +107,45 @@ public abstract partial class ApiTests
         }
 
         [Fact]
+        public async Task A_sound_in_a_binder_says_how_it_plays_and_keeps_the_role_and_volume_chosen_for_it()
+        {
+            var ct = TestContext.Current.CancellationToken;
+            var user = await AddUserAsync(admin: false);
+            var connections = _factory.Services.GetRequiredService<StorageConnections>();
+            var drive = await connections.SaveAsync(user.Id, OneDriveProvider.Key, FakeGraph.DriveId, "OneDrive · Dana", "personal", "refresh", null, ct);
+            _graph.Add("RPG/Sounds/door creak.wav", Wav(seconds: 2));
+            _graph.Add("RPG/Maps/harbor.png", Png());
+            var client = Client(user);
+            client.DefaultRequestHeaders.Add(ApiHeaders.Client, "1");
+            using (await client.PostAsJsonAsync("/api/library/folders", new AddLibraryFolder(drive.Id, "RPG"), ct)) { }
+            var books = await WaitAsync(async () => (await client.GetFromJsonAsync<LibraryResults>("/api/library", ct))!.Books is { Count: 2 } two ? two : null, ct);
+            var creak = books.Single(b => b.Format == "WAV");
+            using var made = await client.PostAsJsonAsync("/api/binders", new BinderEdit("Harbor night", null, false, null), ct);
+            var binder = (await made.Content.ReadFromJsonAsync<BinderCreated>(ct))!;
+            using (await client.PostAsJsonAsync($"/api/binders/{binder.Id}/add", new BinderAdd([.. books.Select(b => b.EntryId)]), ct)) { }
+
+            var before = await ItemsAsync();
+            var sound = before.Single(i => i.EntryId == creak.EntryId);
+            using var chosen = await client.PutAsJsonAsync($"/api/binders/items/{sound.Id}/sound", new BinderItemSound("Ambience", 40), ct);
+            var after = (await ItemsAsync()).Single(i => i.Id == sound.Id);
+            using var cleared = await client.PutAsJsonAsync($"/api/binders/items/{sound.Id}/sound", new BinderItemSound(null, null), ct);
+            var again = (await ItemsAsync()).Single(i => i.Id == sound.Id);
+            using var unknown = await client.PutAsJsonAsync($"/api/binders/items/{sound.Id}/sound", new BinderItemSound("Louder", 40), ct);
+
+            // Two seconds with no type: a one-shot. A picture makes no sound.
+            Assert.True(creak.Track);
+            Assert.Equal(("OneShot", null, true, 100), (sound.Sound, sound.PlayAs, sound.CanChooseSound, sound.Volume));
+            Assert.Equal((null, false), before.Single(i => i.Id != sound.Id) is var map ? (map.Sound, map.CanChooseSound) : default);
+            Assert.Equal(HttpStatusCode.NoContent, chosen.StatusCode);
+            Assert.Equal(("Ambience", "Ambience", 40), (after.Sound, after.PlayAs, after.Volume));
+            Assert.Equal(("OneShot", null, 100), (again.Sound, again.PlayAs, again.Volume));
+            Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+
+            async Task<List<BinderItem>> ItemsAsync() =>
+                [.. (await client.GetFromJsonAsync<BinderPage>($"/api/binders/{binder.Id}", ct))!.Rows.Select(r => r.Item).OfType<BinderItem>()];
+        }
+
+        [Fact]
         public async Task Add_to_binder_leads_with_the_binder_worked_on_last_and_undo_takes_out_what_it_added()
         {
             var ct = TestContext.Current.CancellationToken;

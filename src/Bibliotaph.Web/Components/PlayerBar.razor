@@ -1,6 +1,6 @@
 @* .bt-player: the player along the foot of the work area while there is music or ambience, as the Windows app's bar:
-   what's playing, the controls over the track's position, volume, the ambience layer and the queue. It stays as pages
-   change, so the music goes on while books are read. *@
+   what's playing, the controls over the track's position, volume, the queue, the ambience and Fade out everything. It
+   stays as pages change, so the sound goes on while books are read. *@
 @implements IDisposable
 @using Bibliotaph.Core
 @inject Player Player
@@ -80,18 +80,41 @@
                     }
                 </div>
             }
-            @if (Player.Ambience is { } ambience)
+            @if (Player.HasLoops)
             {
+                @* The ambience: one pause for every loop, and a list with each loop's own volume. *@
                 <div class="bt-ambience" aria-label="Ambience">
-                    <Icon Name="AudioLines" Size="15" />
-                    <span class="bt-ambiencetitle" title="Looping as ambience: @ambience.Title">@ambience.Title</span>
-                    <button class="bt-icon" title="@(Player.IsAmbiencePlaying ? "Pause ambience" : "Play ambience")" aria-label="@(Player.IsAmbiencePlaying ? "Pause ambience" : "Play ambience")"
-                            @onclick="Player.ToggleAmbienceAsync"><Icon Name="@(Player.IsAmbiencePlaying ? "Pause" : "Play")" Size="15" /></button>
-                    <input type="range" class="bt-range bt-volume small" min="0" max="100" step="1" value="@Number(Player.AmbienceVolume)" aria-label="Ambience volume"
-                           title="Ambience volume" @oninput="e => Player.SetAmbienceVolumeAsync(Parse(e.Value))" />
-                    <button class="bt-icon" title="Stop the ambience" aria-label="Stop the ambience" @onclick="Player.StopAmbienceAsync"><Icon Name="X" Size="15" /></button>
+                    <button class="bt-icon" title="@Player.LoopsPlayPauseLabel" aria-label="@Player.LoopsPlayPauseLabel" @onclick="Player.ToggleLoopsAsync">
+                        <Icon Name="@(Player.AreLoopsPlaying ? "Pause" : "Play")" Size="15" />
+                    </button>
+                    <div class="bt-playerqueue">
+                        <button class="bt-loopchip @(Player.IsLoopsOpen ? "active" : "")" title="The sounds looping as ambience" aria-label="@Player.LoopsLabel"
+                                aria-expanded="@(Player.IsLoopsOpen ? "true" : "false")" @onclick="() => Player.IsLoopsOpen = !Player.IsLoopsOpen">
+                            <Icon Name="AudioLines" Size="15" /><span>@Player.LoopsLabel</span>
+                        </button>
+                        @if (Player.IsLoopsOpen)
+                        {
+                            <div class="bt-backdrop fixed bt-menuback" @onclick="() => Player.IsLoopsOpen = false"></div>
+                            <div class="bt-menu bt-queuemenu bt-loopmenu" role="group" aria-label="Loops">
+                                <span class="bt-eyebrow">AMBIENCE</span>
+                                @foreach (var loop in Player.Loops)
+                                {
+                                    var looping = loop;
+                                    <div class="bt-looprow" @key="looping.Track.DocumentId">
+                                        <span title="@looping.Track.Title">@looping.Track.Title</span>
+                                        <input type="range" class="bt-range" min="0" max="100" step="1" value="@Number(looping.Volume)" aria-label="Volume of @looping.Track.Title"
+                                               title="Volume" @oninput="e => Player.SetLoopVolumeAsync(looping, Parse(e.Value))" />
+                                        <button class="bt-icon" title="Fade out @looping.Track.Title" aria-label="Fade out @looping.Track.Title"
+                                                @onclick="() => Player.StopLoopAsync(looping)"><Icon Name="X" Size="15" /></button>
+                                    </div>
+                                }
+                                <p class="bt-small">Up to three sounds loop at once. A fourth takes the place of the one that has played longest.</p>
+                            </div>
+                        }
+                    </div>
                 </div>
             }
+            <button class="bt-icon" title="Fade out everything" aria-label="Fade out everything" @onclick="Player.FadeOutEverythingAsync"><Icon Name="VolumeX" /></button>
             <button class="bt-icon" title="Stop and close the player" aria-label="Stop and close the player" @onclick="Player.CloseAsync"><Icon Name="X" /></button>
         </div>
     </section>

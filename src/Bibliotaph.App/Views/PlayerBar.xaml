@@ -11,8 +11,8 @@
              AutomationProperties.Name="Player">
   <!--
     The player, along the bottom of the main window while there is music or ambience: what's playing on the left, the
-    controls and the track's position in the middle, volume, the ambience layer and the queue on the right. It stays
-    as pages change, so the music goes on while books are read.
+    controls and the track's position in the middle, volume, the queue, the ambience and Fade out everything on the
+    right. It stays as pages change, so the sound goes on while books are read.
   -->
   <UserControl.Resources>
     <Style x:Key="Time" TargetType="TextBlock" BasedOn="{StaticResource Text.Small}">
@@ -91,7 +91,7 @@
         </DockPanel>
       </StackPanel>
 
-      <!-- Volume, the ambience layer, the queue and Close. -->
+      <!-- Volume, the queue, the ambience, Fade out everything and Close. -->
       <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal" Visibility="{Binding HasMusic, Converter={StaticResource Bt.VisibleWhenTrue}}">
           <c:LucideIcon Data="{StaticResource Icon.Volume2}" Foreground="{DynamicResource Bt.Muted}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -134,34 +134,61 @@
           </Popup>
         </StackPanel>
 
-        <!-- The ambience layer: what loops, its own pause and volume, and Stop. -->
-        <Border Margin="12,0,0,0" Padding="8,2" CornerRadius="5" Background="{DynamicResource Bt.Soft}"
-                Visibility="{Binding HasAmbience, Converter={StaticResource Bt.VisibleWhenTrue}}" AutomationProperties.Name="Ambience">
+        <!-- The ambience: how many sounds loop, one pause for them all, and a list with each loop's own volume. -->
+        <Border Margin="12,0,0,0" Padding="2" CornerRadius="5" Background="{DynamicResource Bt.Soft}"
+                Visibility="{Binding HasLoops, Converter={StaticResource Bt.VisibleWhenTrue}}" AutomationProperties.Name="Ambience">
           <StackPanel Orientation="Horizontal">
-            <c:LucideIcon Data="{StaticResource Icon.AudioLines}" Foreground="{DynamicResource Bt.Accent}" VerticalAlignment="Center" Margin="0,0,6,0" />
-            <TextBlock x:Name="AmbienceTitle" Text="{Binding Ambience.Title}" MaxWidth="140" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                       ToolTip="{Binding Ambience.Title, StringFormat='Looping as ambience: {0}'}" />
-            <Button x:Name="AmbiencePlayPause" Command="{Binding ToggleAmbienceCommand}" Margin="4,0,0,0"
-                    ToolTip="{Binding AmbiencePlayPauseLabel}" AutomationProperties.Name="{Binding AmbiencePlayPauseLabel}">
+            <Button x:Name="LoopsPlayPause" Command="{Binding ToggleLoopsCommand}"
+                    ToolTip="{Binding LoopsPlayPauseLabel}" AutomationProperties.Name="{Binding LoopsPlayPauseLabel}">
               <Button.Style>
                 <Style TargetType="Button" BasedOn="{StaticResource Bt.IconButton}">
                   <Setter Property="c:Ui.Icon" Value="{StaticResource Icon.Play}" />
                   <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsAmbiencePlaying}" Value="True">
+                    <DataTrigger Binding="{Binding AreLoopsPlaying}" Value="True">
                       <Setter Property="c:Ui.Icon" Value="{StaticResource Icon.Pause}" />
                     </DataTrigger>
                   </Style.Triggers>
                 </Style>
               </Button.Style>
             </Button>
-            <Slider x:Name="AmbienceVolume" Style="{StaticResource Bt.Slider}" Width="64" Minimum="0" Maximum="100" Value="{Binding AmbienceVolume}"
-                    SmallChange="5" LargeChange="10" AutomationProperties.Name="Ambience volume" ToolTip="Ambience volume" />
-            <Button x:Name="StopAmbience" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.X}" Command="{Binding StopAmbienceCommand}"
-                    ToolTip="Stop the ambience" AutomationProperties.Name="Stop the ambience" />
+            <Button x:Name="ShowLoops" Style="{StaticResource Bt.NavButton}" Margin="0" Padding="6,4" Command="{Binding ToggleLoopsListCommand}"
+                    c:Ui.IsActive="{Binding IsLoopsOpen}" ToolTip="The sounds looping as ambience" AutomationProperties.Name="{Binding LoopsLabel}">
+              <StackPanel Orientation="Horizontal">
+                <c:LucideIcon Data="{StaticResource Icon.AudioLines}" Foreground="{DynamicResource Bt.Accent}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock x:Name="LoopsLabel" Text="{Binding LoopsLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Popup x:Name="LoopsPopup" PlacementTarget="{Binding ElementName=ShowLoops}" Placement="Top" StaysOpen="False" AllowsTransparency="True"
+                   IsOpen="{Binding IsLoopsOpen}">
+              <Border Background="{DynamicResource Bt.Panel}" BorderBrush="{DynamicResource Bt.Line}" BorderThickness="1" CornerRadius="7" Padding="14,10" Margin="0,0,0,6"
+                      Width="340" TextElement.Foreground="{DynamicResource Bt.Text}" TextElement.FontFamily="{StaticResource Font.Sans}" TextElement.FontSize="13">
+                <StackPanel>
+                  <TextBlock Text="AMBIENCE" Style="{StaticResource Text.Eyebrow}" Margin="0,0,0,6" />
+                  <ItemsControl x:Name="LoopList" ItemsSource="{Binding Loops}" Focusable="False" AutomationProperties.Name="Loops">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="{x:Type vm:PlayerLoopViewModel}">
+                        <DockPanel Margin="0,2">
+                          <Button DockPanel.Dock="Right" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.X}" Margin="6,0,0,0"
+                                  Command="{Binding DataContext.StopLoopCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                  ToolTip="{Binding StopLabel}" AutomationProperties.Name="{Binding StopLabel}" />
+                          <Slider DockPanel.Dock="Right" Style="{StaticResource Bt.Slider}" Width="96" Minimum="0" Maximum="100" Value="{Binding Volume}"
+                                  SmallChange="5" LargeChange="10" VerticalAlignment="Center" AutomationProperties.Name="{Binding VolumeLabel}" ToolTip="Volume" />
+                          <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="{Binding Title}" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="Up to three sounds loop at once. A fourth takes the place of the one that has played longest." Style="{StaticResource Text.Small}"
+                             TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+            </Popup>
           </StackPanel>
         </Border>
 
-        <Button x:Name="ClosePlayer" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.X}" Margin="12,0,0,0"
+        <Button x:Name="FadeOutEverything" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.VolumeX}" Margin="12,0,0,0"
+                Command="{Binding FadeOutEverythingCommand}" ToolTip="Fade out everything" AutomationProperties.Name="Fade out everything" />
+        <Button x:Name="ClosePlayer" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.X}" Margin="4,0,0,0"
                 Command="{Binding CloseCommand}" ToolTip="Stop and close the player" AutomationProperties.Name="Stop and close the player" />
       </StackPanel>
     </Grid>

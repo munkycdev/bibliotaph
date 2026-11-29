@@ -101,6 +101,29 @@ public abstract partial class ApiTests : IDisposable
         }
     }
 
+    /// <summary>Seconds of 8 kHz mono 16-bit silence, with no tags.</summary>
+    static byte[] Wav(int seconds)
+    {
+        const int rate = 8000;
+        var data = rate * 2 * seconds;
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write("RIFF"u8);
+        writer.Write(36 + data);
+        writer.Write("WAVEfmt "u8);
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)1);
+        writer.Write(rate);
+        writer.Write(rate * 2);
+        writer.Write((short)2);
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(data);
+        writer.Write(new byte[data]);
+        return stream.ToArray();
+    }
+
     static byte[] Png(SkiaSharp.SKColor? color = null)
     {
         using var bitmap = new SkiaSharp.SKBitmap(600, 400);

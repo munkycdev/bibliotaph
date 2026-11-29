@@ -8,9 +8,9 @@ namespace Bibliotaph.Mac.Platform;
 
 /// <summary>
 /// Sound through AVFoundation, which plays what macOS can: MP3, AAC, FLAC and WAV (Ogg Vorbis and Opus files it
-/// can't, and says so). The music channel drives the Mac's Now Playing (Control Centre, the media keys, AirPods), so
-/// they show the track and reach the player's own commands; the ambience channel loops gaplessly through an
-/// AVPlayerLooper and stays out of them.
+/// can't, and says so). One channel drives the Mac's Now Playing (Control Centre, the media keys, AirPods), so they
+/// show the music and reach the player's own commands, whichever channel the music plays on; a looping channel goes
+/// round gaplessly through an AVPlayerLooper, and it and the rest stay out of them.
 /// </summary>
 public sealed class MacAudioOutput(ILogger<MacAudioOutput> log) : IAudioOutput
 {
@@ -45,7 +45,8 @@ public sealed class MacAudioOutput(ILogger<MacAudioOutput> log) : IAudioOutput
             Hook(center.StopCommand, MediaKey.Stop);
             var seek = center.ChangePlaybackPositionCommand.AddTarget(e =>
             {
-                if (e is MPChangePlaybackPositionCommandEvent position) Position = TimeSpan.FromSeconds(position.PositionTime);
+                // The music may be on another channel after a cross-fade, so the player is asked rather than this one moved.
+                if (e is MPChangePlaybackPositionCommandEvent position) SeekAsked?.Invoke(this, TimeSpan.FromSeconds(position.PositionTime));
                 return MPRemoteCommandHandlerStatus.Success;
             });
             _commands.Add((center.ChangePlaybackPositionCommand, seek));
@@ -153,6 +154,8 @@ public sealed class MacAudioOutput(ILogger<MacAudioOutput> log) : IAudioOutput
 
         public event EventHandler<MediaKey>? KeyPressed;
 
+        public event EventHandler<TimeSpan>? SeekAsked;
+
         public void ShowNowPlaying(NowPlaying? now, bool playing)
         {
             if (!_controls) return;
@@ -171,11 +174,11 @@ public sealed class MacAudioOutput(ILogger<MacAudioOutput> log) : IAudioOutput
                 Title = now.Title,
                 Artist = now.Artist,
                 AlbumTitle = now.Album,
-                ElapsedPlaybackTime = Position.TotalSeconds,
+                ElapsedPlaybackTime = now.Position.TotalSeconds,
                 PlaybackRate = playing ? 1 : 0,
                 MediaType = MPNowPlayingInfoMediaType.Audio,
             };
-            if (Duration is { } duration) info.PlaybackDuration = duration.TotalSeconds;
+            if (now.Duration is { } duration) info.PlaybackDuration = duration.TotalSeconds;
             if (now.CoverPath is { } cover && File.Exists(cover) && new NSImage(cover) is { } image)
                 info.Artwork = new MPMediaItemArtwork(image.Size, _ => image);
             center.NowPlaying = info;

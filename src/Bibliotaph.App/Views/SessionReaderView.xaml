@@ -13,21 +13,33 @@
   </UserControl.InputBindings>
 
   <UserControl.Resources>
-    <!-- A section's heading in the list. -->
+    <!-- A section's heading in the list; one that holds music or ambience plays it all as a scene. -->
     <DataTemplate DataType="{x:Type vm:SessionSectionRow}">
-      <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Eyebrow}" Margin="10,16,10,6" />
+      <DockPanel Margin="10,10,0,2">
+        <Button x:Name="PlaySection" DockPanel.Dock="Right" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.Play}"
+                ToolTip="Play this section's sound: its music and ambience take over from what's playing" AutomationProperties.Name="{Binding PlayLabel}"
+                Command="{Binding DataContext.PlaySectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                Visibility="{Binding HasSound, Converter={StaticResource Bt.VisibleWhenTrue}}" />
+        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Eyebrow}" VerticalAlignment="Center" Margin="0,6,10,4" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
     </DataTemplate>
 
     <!--
       A page in the list: its number, name, pages and note. The one in hand stands out; one that can't open is dimmed.
-      F2, a double-click or the pencil puts the name in a box to type over.
+      F2, a double-click or the pencil puts the name in a box to type over. A sound says how it plays and has its own
+      button, so the page being read stays where it is; in hand, it shows how it plays here and how loud.
     -->
     <DataTemplate DataType="{x:Type vm:SessionItemRow}">
       <Grid x:Name="RowRoot" Margin="0,0,0,2">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <Button x:Name="RunItem" Cursor="Hand" FocusVisualStyle="{StaticResource Bt.FocusVisual}" AutomationProperties.Name="{Binding AccessibleName}"
                 Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
           <Button.InputBindings>
@@ -45,6 +57,13 @@
                     <!-- Space for the name's box, which sits over this line while it's being typed. -->
                     <Border Height="24" Visibility="{Binding IsRenaming, Converter={StaticResource Bt.VisibleWhenTrue}}" />
                     <TextBlock Text="{Binding Where}" Style="{StaticResource Text.Small}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding IsSound, Converter={StaticResource Bt.VisibleWhenTrue}}">
+                      <c:LucideIcon x:Name="SoundIcon" Data="{StaticResource Icon.Music}" Size="12" Foreground="{DynamicResource Bt.Muted}" Margin="0,0,5,0"
+                                    VerticalAlignment="Center" />
+                      <TextBlock x:Name="SoundText" Text="{Binding SoundName}" Style="{StaticResource Text.Small}" />
+                      <TextBlock x:Name="SoundingText" Text=" · playing" Style="{StaticResource Text.Small}" Foreground="{DynamicResource Bt.Accent}"
+                                 Visibility="{Binding IsSounding, Converter={StaticResource Bt.VisibleWhenTrue}}" />
+                    </StackPanel>
                     <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Small}" Margin="0,2,0,0" TextWrapping="Wrap"
                                Visibility="{Binding Note, Converter={StaticResource Bt.VisibleWhenSet}}" />
                     <TextBlock Text="{Binding Reason}" Style="{StaticResource Text.Small}" Margin="0,2,0,0" TextWrapping="Wrap"
@@ -59,6 +78,16 @@
                 <DataTrigger Binding="{Binding IsDimmed}" Value="True">
                   <Setter TargetName="Text" Property="Opacity" Value="0.55" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding SoundName}" Value="Ambience">
+                  <Setter TargetName="SoundIcon" Property="Data" Value="{StaticResource Icon.AudioLines}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding SoundName}" Value="One-shot">
+                  <Setter TargetName="SoundIcon" Property="Data" Value="{StaticResource Icon.Zap}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSounding}" Value="True">
+                  <Setter TargetName="SoundIcon" Property="Foreground" Value="{DynamicResource Bt.Accent}" />
+                  <Setter TargetName="SoundText" Property="Foreground" Value="{DynamicResource Bt.Accent}" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                   <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Bt.Panel}" />
                   <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Bt.Line}" />
@@ -71,11 +100,66 @@
         <TextBox x:Name="RenameBox" Style="{StaticResource Bt.TextBox}" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" FontSize="12"
                  VerticalAlignment="Top" Margin="30,5,4,0" Visibility="{Binding IsRenaming, Converter={StaticResource Bt.VisibleWhenTrue}}"
                  Tag="{Binding BookTitle}" AutomationProperties.Name="Name of this page" ToolTip="Enter saves, Esc cancels; leave it blank for the book's title" />
-        <Button x:Name="RenameItem" Grid.Column="1" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.Pencil}" VerticalAlignment="Top"
+        <Button x:Name="PlaySound" Grid.Column="1" VerticalAlignment="Top" Margin="2,4,0,0" IsEnabled="{Binding CanOpen}"
+                ToolTip="{Binding SoundAction}" AutomationProperties.Name="{Binding SoundAction}" c:Ui.IsActive="{Binding IsSounding}"
+                Command="{Binding DataContext.PlaySoundCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                Visibility="{Binding IsSound, Converter={StaticResource Bt.VisibleWhenTrue}}">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource Bt.IconButton}">
+              <Setter Property="c:Ui.Icon" Value="{StaticResource Icon.Play}" />
+              <Style.Triggers>
+                <!-- Sounding, the button is how it stops: music pauses, a loop fades out. -->
+                <MultiDataTrigger>
+                  <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSounding}" Value="True" />
+                    <Condition Binding="{Binding SoundName}" Value="Music" />
+                  </MultiDataTrigger.Conditions>
+                  <Setter Property="c:Ui.Icon" Value="{StaticResource Icon.Pause}" />
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                  <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSounding}" Value="True" />
+                    <Condition Binding="{Binding SoundName}" Value="Ambience" />
+                  </MultiDataTrigger.Conditions>
+                  <Setter Property="c:Ui.Icon" Value="{StaticResource Icon.X}" />
+                </MultiDataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+        <Button x:Name="RenameItem" Grid.Column="2" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.Pencil}" VerticalAlignment="Top"
                 Margin="0,4,0,0" Visibility="Hidden" ToolTip="Rename (F2)" AutomationProperties.Name="Rename"
                 Command="{Binding DataContext.RenameItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+        <!-- How the sound in hand plays in this binder, and how loud: saved as they change. -->
+        <StackPanel x:Name="SoundPanel" Grid.Row="1" Grid.ColumnSpan="3" Margin="10,4,6,10" Visibility="Collapsed">
+          <StackPanel Visibility="{Binding CanChooseSound, Converter={StaticResource Bt.VisibleWhenTrue}}" Margin="0,0,0,8">
+            <TextBlock Text="Play as" Style="{StaticResource Text.Small}" Margin="0,0,0,4" />
+            <Border Style="{StaticResource Bt.SegmentGroup}" Background="{DynamicResource Bt.Soft}" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Play as">
+                <RadioButton Style="{StaticResource Bt.Segment}" Content="Music" IsChecked="{Binding PlaysAsMusic}"
+                             ToolTip="Plays in the player, with the binder's other music after it" />
+                <RadioButton Style="{StaticResource Bt.Segment}" Content="Ambience" IsChecked="{Binding PlaysAsAmbience}"
+                             ToolTip="Loops under the music until you fade it out" />
+                <RadioButton Style="{StaticResource Bt.Segment}" Content="One-shot" IsChecked="{Binding PlaysOnce}"
+                             ToolTip="Plays once over everything else" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Text="Volume" Style="{StaticResource Text.Small}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Slider x:Name="SoundVolume" Style="{StaticResource Bt.Slider}" Minimum="0" Maximum="100" Value="{Binding SoundVolume}" SmallChange="5" LargeChange="10"
+                    VerticalAlignment="Center" AutomationProperties.Name="Volume in this binder" ToolTip="How loud it plays in this binder" />
+          </DockPanel>
+        </StackPanel>
       </Grid>
       <DataTemplate.Triggers>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsCurrent}" Value="True" />
+            <Condition Binding="{Binding IsSound}" Value="True" />
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="SoundPanel" Property="Visibility" Value="Visible" />
+        </MultiDataTrigger>
         <Trigger SourceName="RowRoot" Property="IsMouseOver" Value="True">
           <Setter TargetName="RenameItem" Property="Visibility" Value="Visible" />
         </Trigger>

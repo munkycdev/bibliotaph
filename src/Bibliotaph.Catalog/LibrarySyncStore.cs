@@ -259,7 +259,9 @@ public sealed partial class LibrarySyncStore(IDbContextFactory<CatalogDbContext>
                 (SyncFields.Pages, i.PageRefId is { } r ? pages.GetValueOrDefault(r) : null),
                 (SyncFields.Link, i.Link is { } link ? Json(link) : null),
                 (SyncFields.Label, i.Label is { } l ? Json(l) : null),
-                (SyncFields.Note, i.Note is { } n ? Json(n) : null));
+                (SyncFields.Note, i.Note is { } n ? Json(n) : null),
+                (SyncFields.PlayAs, i.PlayAs is { } role ? Json(role.ToString()) : null),
+                (SyncFields.Volume, i.Volume is { } volume ? Json(volume) : null));
         }
         foreach (var n in pageNotes)
         {

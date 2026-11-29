@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **New: sound cues in binders.** A track or an album in a binder now says how it plays (**Music**, **Ambience** or
+  **One-shot**) and has its own play button in the list, so starting it leaves the page you're reading alone. Click a
+  sound to set **Play as** and its **Volume** for that binder; both follow the binder to your other devices. The play
+  button on a section's heading, **Play this section's sound**, changes the scene: the music cross-fades to the
+  section's music, its ambience starts, and anything the section doesn't list fades out. **Next** and **Previous** in
+  a binder now pass over sounds and go to the next page to read (in 1.7 they stopped on each track).
+- **New: three loops, one-shots and cross-fades in the player.** Up to three sounds loop as ambience at once, each
+  with its own volume, under "Ambience · 3" in the player. A sound effect plays once over everything without
+  stopping the music: right-click a track in the Library for **Play once over the music** or **Loop as ambience**.
+  Changing the music yourself cross-fades (**Cross-fade** in Settings > Preferences: Off, 1, 3, 5 or 10 seconds),
+  while an album still plays straight from track to track. **Fade out everything** brings it all down together. On
+  Windows, the Mac and the web.
+- **Fixed: the volume sliders did nothing on an iPhone.** The web player now sets volume in a way iPhone's browser
+  honours.
+
 ## 1.7 · 28 November 2026
 
 - **New: music and sound in your library, with a player.** Bibliotaph now reads MP3, M4A, FLAC, WAV, Ogg and Opus

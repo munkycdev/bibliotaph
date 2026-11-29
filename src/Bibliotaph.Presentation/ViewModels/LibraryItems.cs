@@ -54,6 +54,9 @@ public sealed class LibraryItemViewModel(LibraryEntry entry) : ObservableObject
     /// <summary>A PDF whose text Bibliotaph can read, so it can be asked a question.</summary>
     public bool CanAsk => CanOpen && !Entry.IsPack && SourceFormats.HasPages(Entry.Format) && TextAccess == TextAccess.Readable;
 
+    /// <summary>One audio file that can play: its menu offers it as a loop under the music, and once over it.</summary>
+    public bool IsTrack => CanOpen && !Entry.IsPack && SourceFormats.IsAudio(Entry.Format);
+
     public string Title => Entry.Title;
 
     /// <summary>

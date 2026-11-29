@@ -41,6 +41,7 @@ public sealed partial class LibraryViewModel : LibraryAwarePageViewModel, IColle
     readonly INavigationService _navigation;
     readonly SettingsLinks _settings;
     readonly IReaderWindows _readers;
+    readonly PlayerViewModel _player;
     readonly PackService _packs;
     readonly ElsewhereService _elsewhere;
     readonly ChosenCovers _chosenCovers;
@@ -76,10 +77,11 @@ public sealed partial class LibraryViewModel : LibraryAwarePageViewModel, IColle
         PackService packs, ElsewhereService elsewhere, FavoritesService favorites, CollectionActions collections, SessionActions sessions,
         SmartViewDirectory views, LibraryPages pages, BookTextActions text, PinDirectory pins, CorrectionService corrections, AskService ask,
         ChosenCovers chosenCovers, LibraryAskScope askScope, IFilePicker files, InspectorFactory inspectors, LibrarySelectionFactory selection,
-        LibrarySorts sorts, LibraryPackView packView, WebShelfCache shelf, TourViewModel tour, MeaningSearchService meaning, IUiThread ui, TimeProvider time,
-        ILogger<LibraryViewModel> log)
+        LibrarySorts sorts, LibraryPackView packView, WebShelfCache shelf, TourViewModel tour, MeaningSearchService meaning, PlayerViewModel player,
+        IUiThread ui, TimeProvider time, ILogger<LibraryViewModel> log)
         : base(roots, activity)
     {
+        _player = player;
         _meaning = meaning;
         _shelf = shelf;
         _tour = tour;
@@ -917,6 +919,16 @@ public sealed partial class LibraryViewModel : LibraryAwarePageViewModel, IColle
     void AskBook(LibraryItemViewModel item) => _readers.OpenInMainWindow(new ViewerRequest(item.DocumentId, item.Title) { Resume = true, Ask = true });
 
     bool CanAskBook(LibraryItemViewModel? item) => item is { CanAsk: true } && _ask.IsOn;
+
+    /// <summary>Loop as ambience, from a track's menu: it goes round under the music until it is faded out.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanPlayTrack))]
+    Task LoopAsAmbience(LibraryItemViewModel item) => _player.LoopAsAmbienceAsync(item.DocumentId);
+
+    /// <summary>Play once over the music, from a track's menu: a sound effect, which leaves the music and the loops as they are.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanPlayTrack))]
+    Task PlayOnce(LibraryItemViewModel item) => _player.PlayOnceAsync(item.DocumentId);
+
+    static bool CanPlayTrack(LibraryItemViewModel? item) => item is { IsTrack: true };
 
     /// <summary>Opens a book in a window of its own, from a card's menu, the inspector, Shift+Enter or middle-click.</summary>
     [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanOpenBook))]

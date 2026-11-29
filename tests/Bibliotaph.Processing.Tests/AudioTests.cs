@@ -1,6 +1,8 @@
 using System.Text;
 using Bibliotaph.Audio;
+using Bibliotaph.Catalog;
 using Bibliotaph.Core;
+using Bibliotaph.Index;
 
 namespace Bibliotaph.Processing.Tests;
 
@@ -122,5 +124,38 @@ public sealed class AudioFileTests
         png[19] = 200;
         png[23] = 200;
         return png;
+    }
+}
+
+public sealed class BinderSoundTests
+{
+    static readonly DateTime Added = new(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    static SessionItemInfo Item(SoundRole? playAs = null, PageRange? range = null, string? link = null) =>
+        new(1, 1, null, 0, new EntryId(7), range, null, null, Added) { PlayAs = playAs, Link = link };
+
+    static LibraryEntry Track(string? kind, int seconds) =>
+        new(new EntryId(7), 7, "Rain", SourceFormats.Mp3, null, null, null, Added, Searchable: false, Kind: kind) { Duration = TimeSpan.FromSeconds(seconds) };
+
+    [Fact]
+    public void A_track_in_a_binder_plays_as_its_type_and_length_say_until_a_role_is_chosen_for_it()
+    {
+        Assert.Equal(SoundRole.Ambience, BinderRows.Sound(Item(), Track("Ambience", 240)));
+        Assert.Equal(SoundRole.OneShot, BinderRows.Sound(Item(), Track(null, 4)));
+        Assert.Equal(SoundRole.Music, BinderRows.Sound(Item(), Track(null, 240)));
+        Assert.Equal(SoundRole.Music, BinderRows.Sound(Item(SoundRole.Music), Track("Ambience", 240)));
+    }
+
+    [Fact]
+    public void An_album_is_always_music_and_pages_make_no_sound()
+    {
+        var album = new LibraryEntry(new EntryId(7), 7, "Sea Songs", "", null, null, null, Added, Searchable: false, EntryKind: EntryKind.Pack, Members: 3) { AudioMembers = 3 };
+        var book = new LibraryEntry(new EntryId(7), 7, "Harbor Guide", SourceFormats.Pdf, 32, null, null, Added, Searchable: true);
+
+        Assert.Equal(SoundRole.Music, BinderRows.Sound(Item(SoundRole.Ambience), album));
+        Assert.Null(BinderRows.Sound(Item(), book));
+        Assert.Null(BinderRows.Sound(Item(range: new PageRange(7, 2, 3)), book));
+        Assert.Null(BinderRows.Sound(Item(link: "https://example.com/page"), Track(null, 240)));
+        Assert.Null(BinderRows.Sound(Item(), null));
     }
 }

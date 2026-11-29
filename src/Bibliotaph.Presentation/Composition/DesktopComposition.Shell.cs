@@ -34,6 +34,7 @@ public static partial class DesktopComposition
         services.AddSingleton<OtherApps>();
         services.AddSingleton<BookTextActions>();
         // One player for the app, so music goes on from page to page and window to window.
+        services.AddSingleton<IPlayerLibrary, PlayerLibrary>();
         services.AddSingleton<Bibliotaph.Presentation.ViewModels.PlayerViewModel>();
         return services;
     }
