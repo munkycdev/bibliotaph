@@ -1,4 +1,5 @@
 using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using Bibliotaph.Server.Libraries;
 
 namespace Bibliotaph.Server.Accounts;
@@ -23,7 +24,7 @@ public sealed class BlobUserBlobs(IReadOnlyList<(BlobContainerClient Container, 
         foreach (var (container, root) in places)
         {
             var prefix = $"{root}users/{UserIds.Require(userId)}/";
-            await foreach (var blob in container.GetBlobsAsync(prefix: prefix, cancellationToken: ct))
+            await foreach (var blob in container.GetBlobsAsync(new GetBlobsOptions { Prefix = prefix }, ct))
                 await container.DeleteBlobIfExistsAsync(blob.Name, cancellationToken: ct);
         }
     }

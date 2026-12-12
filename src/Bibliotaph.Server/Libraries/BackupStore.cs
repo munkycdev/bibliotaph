@@ -116,7 +116,7 @@ public sealed class BlobBackupStore(BlobContainerClient container) : IBackupStor
         await _made.Value;
         var prefix = Prefix(userId);
         var kept = new List<KeptBackup>();
-        await foreach (var blob in container.GetBlobsAsync(prefix: prefix, cancellationToken: ct))
+        await foreach (var blob in container.GetBlobsAsync(new GetBlobsOptions { Prefix = prefix }, ct))
         {
             var name = blob.Name[prefix.Length..];
             if (BackupNames.Created(name) is { } created) kept.Add(new KeptBackup(name, created, blob.Properties.ContentLength ?? 0));
