@@ -411,7 +411,7 @@ if (-not (Find containerapp show -n $App -g $ResourceGroup --query id)) {
     # One replica, never more and never none: each library's SQLite files have exactly one writer, and the disk
     # under /data is only a working copy that Litestream restores from Blob storage.
     az containerapp create -n $App -g $ResourceGroup --environment $cae.id --image $image --user-assigned $id.id `
-        --ingress external --target-port 8080 --min-replicas 1 --max-replicas 1 --cpu 1 --memory 2Gi `
+        --ingress external --target-port 8080 --min-replicas 1 --max-replicas 1 --cpu 0.75 --memory 1.5Gi `
         --secrets @secrets --env-vars @settings -o none
 }
 else {
