@@ -28,7 +28,7 @@ jobs:
       windows: ${{ steps.changes.outputs.windows }}
       web: ${{ steps.changes.outputs.web }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # A pull request is checked out as its merge commit, whose first parent is the base branch. A push to main
           # compares with the commit before it, which can be any distance back.
@@ -64,11 +64,11 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
       NUGET_PACKAGES: ${{ github.workspace }}\.nuget\packages
       # Pinned to the exact SDK global.json names, so the cached SDK and every run match.
-      DOTNET_SDK: '11.0.100'
+      DOTNET_SDK: '11.0.101'
       DOTNET_INSTALL_DIR: D:\dotnet
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Each step runs build/verify.ps1, the same script developers run before pushing, so the two can't drift apart.
       - uses: ./.github/actions/setup
@@ -102,7 +102,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: TestResults
@@ -121,22 +121,22 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
       NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
       # Pinned to the exact SDK global.json names, so the cached SDK and every run match.
-      DOTNET_SDK: '11.0.100'
+      DOTNET_SDK: '11.0.101'
       DOTNET_INSTALL_DIR: /home/runner/dotnet
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ env.DOTNET_INSTALL_DIR }}
           key: dotnet-${{ runner.os }}-${{ env.DOTNET_SDK }}
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_SDK }}
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ env.NUGET_PACKAGES }}
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json') }}
@@ -156,7 +156,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-test-results
           path: TestResults
@@ -177,7 +177,7 @@ jobs:
       PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       IMAGE: ghcr.io/${{ github.repository_owner }}/bibliotaph-server
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The whole history, so the build can number itself as a release would.
           fetch-depth: 0
@@ -240,12 +240,12 @@ jobs:
       group: deploy-server
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The whole history, so the roll-out can tell whether what's live already includes this commit.
           fetch-depth: 0
 
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -278,11 +278,11 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
       NUGET_PACKAGES: ${{ github.workspace }}\.nuget\packages
       # Pinned to the exact SDK global.json names, so the cached SDK and every run match.
-      DOTNET_SDK: '11.0.100'
+      DOTNET_SDK: '11.0.101'
       DOTNET_INSTALL_DIR: D:\dotnet
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
         with:

@@ -5,7 +5,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 
     <!-- The .NET 11 band (runtime, EF Core, Extensions, ASP.NET Core). -->
-    <DotNetPackagesVersion Condition="'$(DotNetPackagesVersion)' == ''">11.0.0</DotNetPackagesVersion>
+    <DotNetPackagesVersion Condition="'$(DotNetPackagesVersion)' == ''">11.0.1</DotNetPackagesVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Microsoft">
@@ -16,24 +16,24 @@
     <!-- In the .NET 11 shared framework; referenced only when building for net10.0 locally. -->
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="$(DotNetPackagesVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(DotNetPackagesVersion)" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
 
   <ItemGroup Label="App">
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Dapper" Version="2.1.89" />
-    <PackageVersion Include="AngleSharp" Version="1.8.3" />
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <PackageVersion Include="AngleSharp" Version="1.11.1" />
     <!-- Audio tags and durations (MIT), read only; it brings Ude.NetStandard (LGPL-2.1 of its three licences) for text encodings. -->
-    <PackageVersion Include="z440.atl.core" Version="7.21.0" />
-    <PackageVersion Include="PDFiumCore" Version="156.0.8076" />
-    <PackageVersion Include="SkiaSharp" Version="4.153.1" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.153.1" />
-    <PackageVersion Include="Serilog" Version="4.4.0" />
-    <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="z440.atl.core" Version="7.23.0" />
+    <PackageVersion Include="PDFiumCore" Version="157.0.8100" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageVersion Include="VirtualizingWrapPanel" Version="2.5.4" />
     <!-- The in-app browser for online libraries (BSD-3-Clause; needs the Edge WebView2 Runtime, which Windows 11 has). -->
-    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <!-- MIT. The installer and updates (slice 4l); build/release.yml installs the vpk tool at this same version. -->
     <PackageVersion Include="Velopack" Version="1.2.161" />
   </ItemGroup>
@@ -51,7 +51,7 @@
     <PackageVersion Include="Azure.Extensions.AspNetCore.DataProtection.Blobs" Version="1.5.5" />
     <PackageVersion Include="Azure.Extensions.AspNetCore.DataProtection.Keys" Version="1.6.5" />
     <!-- MIT. Covers kept in Blob storage, which the replica's disk loses on a restart. -->
-    <PackageVersion Include="Azure.Storage.Blobs" Version="12.26.0" />
+    <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.2" />
   </ItemGroup>
 
   <ItemGroup Label="Tools">
@@ -60,10 +60,13 @@
   </ItemGroup>
 
   <ItemGroup Label="Tests">
-    <PackageVersion Include="xunit.v3" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="PDFsharp" Version="6.2.4" />
     <!-- PDFsharp brings 8.0.1, which has known vulnerabilities (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7); NuGet audit fails the
          restore on them. Pinned to the .NET 11 band, which has the fix. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotNetPackagesVersion)" />
+    <!-- The server gets it transitively at 10.0.2, which has a known vulnerability (GHSA-jhxf-6qff-p2jg); NuGet audit fails
+         the restore on it. Pinned to the .NET 11 band, which has the fix. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(DotNetPackagesVersion)" />
   </ItemGroup>
 </Project>
