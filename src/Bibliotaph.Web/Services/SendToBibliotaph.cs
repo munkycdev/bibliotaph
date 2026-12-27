@@ -26,7 +26,7 @@ public static class SendToBibliotaph
         setTimeout(()=>{if(!s)no()},20000)})()
         """;
 
-    /// <summary>The bookmark's address, sending to Bibliotaph at <paramref name="origin"/> (https://bibliotaph.online).</summary>
+    /// <summary>The bookmark's address, sending to Bibliotaph at <paramref name="origin"/> (https://bibliotaph.munkyc.dev).</summary>
     public static string Bookmarklet(string origin)
     {
         var script = string.Concat(Script.Split('\n').Select(line => line.Trim()))

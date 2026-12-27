@@ -19,7 +19,7 @@ public sealed class WebReadings(IWebBooks web, TimeSpan? wait = null)
 
     readonly TimeSpan _wait = wait ?? Wait;
 
-    public const string Waiting = "Waiting for bibliotaph.online to read this book.";
+    public const string Waiting = "Waiting for bibliotaph.munkyc.dev to read this book.";
 
     /// <summary>Probe, Text and Covers each take the reading in turn, so the last few are kept rather than asked for again.</summary>
     const int Kept = 8;
@@ -92,7 +92,7 @@ public sealed class WebReadings(IWebBooks web, TimeSpan? wait = null)
         var answer = await ReadAsync(job.ContentHash, ct);
         if (answer.ReadHere) return null;
         if (answer.Reading is not { } reading) return Later();
-        if (reading.Cover is not { } name) return new StageOutcome.Done(StageStatus.Skipped, [], "bibliotaph.online has no cover for this book.");
+        if (reading.Cover is not { } name) return new StageOutcome.Done(StageStatus.Skipped, [], "bibliotaph.munkyc.dev has no cover for this book.");
         if (await web.ReadCoverAsync(name, ct) is not { } jpeg) return Later();
         // Kept under the server's name, which says which page it is, as the cover drawn here would be.
         await s.Index.SetCoverAsync(job.DocumentId, s.Covers.Write(Path.GetFileNameWithoutExtension(name), jpeg), ct);

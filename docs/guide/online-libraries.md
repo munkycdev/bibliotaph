@@ -137,7 +137,7 @@ in **Settings > Online libraries** forgets every sign-in, cookie and page it kep
 ## Book catalogues
 
 At the bottom of **Settings > Online libraries**, **Book catalogues** is where you save your own RPGGeek token and
-Google Books API key, so a PC that isn't connected to bibliotaph.online looks books up there too. See
+Google Books API key, so a PC that isn't connected to bibliotaph.munkyc.dev looks books up there too. See
 [Cataloguing](cataloging.md#your-own-rpggeek-token-and-google-books-key).
 
 ---

@@ -28,7 +28,7 @@ public static class SiteGuide
         new("ai", "What the AI does and sends, setting it up on your PC or with a model server, and scanning whole books."),
         new("onedrive-and-other-pcs", "OneDrive, USB and network drives, backups, a new PC and more than one PC."),
         new("faq", "Questions and answers about safety, privacy, getting going and day-to-day use."),
-        new("web", "bibliotaph.online: invitations, storage, your library in the browser, AI, connecting a Windows PC and more."),
+        new("web", "bibliotaph.munkyc.dev: invitations, storage, your library in the browser, AI, connecting a Windows PC and more."),
         new("nornis", "Connecting Nornis, so your Nornis sourcebooks live in your Bibliotaph library."),
     ];
 

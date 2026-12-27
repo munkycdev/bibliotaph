@@ -626,7 +626,7 @@ public sealed partial class ViewerViewModel : PageViewModel, ISessionChoices, IP
             _log.LogInformation("Document {DocumentId} is only in the web library, which can't be reached", request.DocumentId);
             if (version == _version)
                 Problem("This book needs a connection to open.",
-                    "It's in your web library, and bibliotaph.online can't be reached from this PC right now. To read it without a connection, choose Keep offline on this PC in its details while you're online.");
+                    "It's in your web library, and bibliotaph.munkyc.dev can't be reached from this PC right now. To read it without a connection, choose Keep offline on this PC in its details while you're online.");
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {

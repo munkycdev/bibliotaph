@@ -225,7 +225,7 @@ jobs:
   # Windows jobs. infra/setup.ps1 makes the app and prints the repository variables this needs; until they're set,
   # nothing deploys.
   deploy-server:
-    name: Deploy bibliotaph.online
+    name: Deploy bibliotaph.munkyc.dev
     needs: [changes, web-tests, server-image]
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != '' &&

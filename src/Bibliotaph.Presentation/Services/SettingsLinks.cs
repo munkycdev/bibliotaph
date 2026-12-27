@@ -26,7 +26,7 @@ public enum SettingsSection
     Library,
     /// <summary>Importing from online services, and how books owned online show and open.</summary>
     OnlineLibraries,
-    /// <summary>Connecting this PC to the user's library at bibliotaph.online, which keeps every device in step.</summary>
+    /// <summary>Connecting this PC to the user's library at bibliotaph.munkyc.dev, which keeps every device in step.</summary>
     Devices,
     Ai,
     Processing,

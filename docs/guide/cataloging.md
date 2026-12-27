@@ -18,7 +18,7 @@ wrong, and your corrections always win: reading a book again, or a new AI sugges
 - **Book catalogues**: Bibliotaph sends the ISBNs a book prints to [Open Library](https://openlibrary.org), and the
   book's title to [AdventureLookup](https://adventurelookup.com), and suggests the title, authors, publisher and year
   their records give. On
-  bibliotaph.online, in the Windows app while it's [connected to bibliotaph.online](web.md#connecting-a-windows-pc),
+  bibliotaph.munkyc.dev, in the Windows app while it's [connected to bibliotaph.munkyc.dev](web.md#connecting-a-windows-pc),
   and in the Windows app on its own once you save
   [your own token or key](#your-own-rpggeek-token-and-google-books-key),
   [RPGGeek](https://rpggeek.com) and [Google Books](https://books.google.com) are asked too, and each field comes from
@@ -52,7 +52,7 @@ wrong, and your corrections always win: reading a book again, or a new AI sugges
   handouts, battle maps, or that it plays solo), and its edition, setting, environments and series, in your lists' terms: its "Dungeon" and "Cave" are your
   Underground, its "Town/Village" your Urban. Because of it, books that print no ISBN or product code are looked up
   too, by title; an image, which prints no title, isn't. **Looking up online** in **Settings > Processing** counts
-  them all, not only the books that print an ISBN. The app asks through bibliotaph.online, and **Settings > Processing** names where it asks. A
+  them all, not only the books that print an ISBN. The app asks through bibliotaph.munkyc.dev, and **Settings > Processing** names where it asks. A
   book is asked again once there's somewhere more to ask, such as when the app connects. A book none of them knows
   says **Unable to find in any online listing** beside **Looking it up online** under **Processing** in its details; you
   can give it its RPGGeek record yourself, with [a link to its page there](#look-up-from-an-rpggeek-link). A record is used only when
@@ -67,7 +67,7 @@ wrong, and your corrections always win: reading a book again, or a new AI sugges
 
 ### Your own RPGGeek token and Google Books key
 
-RPGGeek and Google Books each need a token or key to be asked. bibliotaph.online has its own, so a PC connected to
+RPGGeek and Google Books each need a token or key to be asked. bibliotaph.munkyc.dev has its own, so a PC connected to
 your web library needs neither. A PC on its own asks AdventureLookup and Open Library, which need none, and RPGGeek
 and Google Books once you save a token or key of your own in **Settings > Online libraries**, under **Book
 catalogues**:
@@ -164,7 +164,7 @@ Nothing the book prints has to match, since you said which book it is. From then
   link…** replaces it.
 
 It's offered for a book with a file of its own or one you own elsewhere (not a pack or an adventure inside a file),
-on the web and on a PC connected to its web library, since RPGGeek is asked through bibliotaph.online. Only the
+on the web and on a PC connected to its web library, since RPGGeek is asked through bibliotaph.munkyc.dev. Only the
 number in the address is sent.
 
 ### Books a search by title misses

@@ -65,9 +65,9 @@ public static class NornisSendText
     /// <summary>The words to show, or null when the answer offers a world to send to.</summary>
     public static string? Refusal(NornisSendAnswer? answer) => answer switch
     {
-        null => "bibliotaph.online couldn't be reached. Try again in a moment.",
+        null => "bibliotaph.munkyc.dev couldn't be reached. Try again in a moment.",
         { Send: null } => "This file isn't in your web library, so Nornis can't read its pages.",
-        { Send.Worlds.Count: 0 } => "On bibliotaph.online this book isn't in a Nornis world's collection, or Nornis isn't connected.",
+        { Send.Worlds.Count: 0 } => "On bibliotaph.munkyc.dev this book isn't in a Nornis world's collection, or Nornis isn't connected.",
         { Send.Problem: { } problem } => problem,
         _ => null,
     };

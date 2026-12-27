@@ -44,7 +44,7 @@ public enum WebConnectOutcome
 }
 
 /// <summary>
-/// This PC's connection to the user's library at bibliotaph.online. Connecting works as a TV signs in: the app asks,
+/// This PC's connection to the user's library at bibliotaph.munkyc.dev. Connecting works as a TV signs in: the app asks,
 /// opens the approval page in the browser, where the user is signed in, and asks again until the user answers. The
 /// PC then has a key of its own, kept in Credential Manager, which the web can disconnect at any time. While connected,
 /// it is also library sync's way to the web library: this PC's sync file goes up, and the web library's comes down; and
@@ -56,7 +56,11 @@ public sealed class WebLibrary(HttpClient http, IWebLibraryKey key, SettingsStor
     /// <summary>The other devices' files as last fetched, by device, so an unchanged one isn't fetched again.</summary>
     readonly ConcurrentDictionary<string, (long Version, SyncFileContent Content)> _peers = new(StringComparer.Ordinal);
 
-    public static readonly Uri DefaultAddress = new("https://bibliotaph.online/");
+    /// <summary>
+    /// Where the web library is. PCs whose app is older ask bibliotaph.online, which answers for good. The device key is
+    /// the same at either: it isn't kept by address.
+    /// </summary>
+    public static readonly Uri DefaultAddress = new("https://bibliotaph.munkyc.dev/");
 
     /// <summary>How often the app asks whether the user has answered.</summary>
     public static readonly TimeSpan PollEvery = TimeSpan.FromSeconds(2);
@@ -528,9 +532,9 @@ public sealed class WebLibrary(HttpClient http, IWebLibraryKey key, SettingsStor
             if (response.StatusCode == HttpStatusCode.Unauthorized) key.Forget();
             if (response.StatusCode == HttpStatusCode.NotFound) throw new FileNotFoundException("The file isn't in your web library any more.");
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
-                throw new IOException("That's as much as bibliotaph.online reads from your storage in a day. Try again tomorrow.");
+                throw new IOException("That's as much as bibliotaph.munkyc.dev reads from your storage in a day. Try again tomorrow.");
             log.LogWarning("Downloading a book from the web library got {Status}", (int)response.StatusCode);
-            throw new IOException($"bibliotaph.online couldn't give the file ({(int)response.StatusCode}).");
+            throw new IOException($"bibliotaph.munkyc.dev couldn't give the file ({(int)response.StatusCode}).");
         }
     }
 
@@ -568,8 +572,8 @@ public sealed class WebLibrary(HttpClient http, IWebLibraryKey key, SettingsStor
     }
 }
 
-/// <summary>bibliotaph.online didn't answer: a web library book can't be downloaded until this PC is online again.</summary>
-public sealed class WebLibraryUnreachableException(Exception inner) : IOException("bibliotaph.online couldn't be reached.", inner);
+/// <summary>bibliotaph.munkyc.dev didn't answer: a web library book can't be downloaded until this PC is online again.</summary>
+public sealed class WebLibraryUnreachableException(Exception inner) : IOException("bibliotaph.munkyc.dev couldn't be reached.", inner);
 
 /// <summary>A key held in memory: the smoke test's and the tests', which must not write to Credential Manager.</summary>
 public sealed class MemoryWebLibraryKey : IWebLibraryKey

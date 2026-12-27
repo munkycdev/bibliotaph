@@ -110,7 +110,7 @@ public sealed class WebShelfCache(AppPaths paths, ILogger<WebShelfCache>? log = 
             || place.StartsWith(root.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// A web library path as the user knows it, "bibliotaph.online › OneDrive · Dana › RPG › Maps › harbor.png"; a path in
+    /// A web library path as the user knows it, "bibliotaph.munkyc.dev › OneDrive · Dana › RPG › Maps › harbor.png"; a path in
     /// storage connected on this PC as its account and folders; any other path as it is.
     /// </summary>
     public string Show(string path)
@@ -118,12 +118,12 @@ public sealed class WebShelfCache(AppPaths paths, ILogger<WebShelfCache>? log = 
         if (!WebLibraryPaths.TryParse(path, out var id, out var relative)) return storage?.Show(path) ?? path;
         var folder = Folder(id)?.Location ?? "a folder no longer in the web library";
         var under = relative.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return string.Join(" › ", [WebLibraryPaths.Host, folder, .. under]);
+        return string.Join(" › ", [WebLibraryPaths.Site, folder, .. under]);
     }
 
     /// <summary>A library folder's name: a web library folder's own, or the last part of a folder's path.</summary>
     public string NameOf(string rootPath) =>
-        WebLibraryPaths.TryParse(rootPath, out var id, out _) ? Folder(id)?.Name ?? WebLibraryPaths.Host
+        WebLibraryPaths.TryParse(rootPath, out var id, out _) ? Folder(id)?.Name ?? WebLibraryPaths.Site
         : Path.GetFileName(rootPath) is { Length: > 0 } name ? name : rootPath;
 
     /// <summary>Keeps a new shelf, here and on disk.</summary>

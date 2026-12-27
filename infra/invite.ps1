@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Prints a one-time invitation link for bibliotaph.online.
+    Prints a one-time invitation link for bibliotaph.munkyc.dev.
 
 .DESCRIPTION
     Runs the server's own invite command inside the running container, so it works before anyone can sign in: it's how

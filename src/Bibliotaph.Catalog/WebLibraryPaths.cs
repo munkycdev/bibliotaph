@@ -9,7 +9,14 @@ namespace Bibliotaph.Catalog;
 /// </summary>
 public static class WebLibraryPaths
 {
+    /// <summary>
+    /// What the paths begin with, and not an address: catalogs, and what PCs share by path, have it stored. It was the
+    /// site's address until <see cref="Site"/>, and stays as it is wherever the site moves.
+    /// </summary>
     public const string Host = "bibliotaph.online";
+
+    /// <summary>The web library's address, as the user is told it.</summary>
+    public const string Site = "bibliotaph.munkyc.dev";
 
     public const string Prefix = "/" + Host + "/";
 

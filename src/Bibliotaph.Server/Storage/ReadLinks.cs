@@ -13,7 +13,7 @@ namespace Bibliotaph.Server.Storage;
 /// Short-lived links that read a book's byte ranges through the server, for storage whose own links a page on this site
 /// can't read. The link says whose book it is (the user and the file, sealed with Data Protection, for an hour), and
 /// only that user's own session, or a player holding a Nornis guest pass for that very book, may follow it: otherwise a link copied out of the page would let anyone download the
-/// book through bibliotaph.online. Each read is a few chunks at most, and a user's reads through the server are capped
+/// book through bibliotaph.munkyc.dev. Each read is a few chunks at most, and a user's reads through the server are capped
 /// each day, since every byte is the server's to send.
 /// </summary>
 public sealed class ReadLinks(IDataProtectionProvider protection, TimeProvider clock, IConfiguration configuration)

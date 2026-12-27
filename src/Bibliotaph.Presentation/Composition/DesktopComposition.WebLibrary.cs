@@ -8,7 +8,7 @@ namespace Bibliotaph.Presentation.Composition;
 public static partial class DesktopComposition
 {
     /// <summary>
-    /// This PC's connection to bibliotaph.online, and the web library's folders and copies. The host adds the device key's
+    /// This PC's connection to bibliotaph.munkyc.dev, and the web library's folders and copies. The host adds the device key's
     /// store (<see cref="IWebLibraryKey"/>); a test passes a stand-in for the site.
     /// </summary>
     public static IServiceCollection AddWebLibrary(this IServiceCollection services, HttpMessageHandler? web = null)

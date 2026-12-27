@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Creates or updates everything bibliotaph.online runs on in Azure.
+    Creates or updates everything bibliotaph.munkyc.dev runs on in Azure.
 
 .DESCRIPTION
     Run it from the repository root, signed in with az login to the subscription that holds the Container Apps

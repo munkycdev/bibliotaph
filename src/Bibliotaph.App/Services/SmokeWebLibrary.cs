@@ -8,7 +8,7 @@ using Bibliotaph.Processing;
 namespace Bibliotaph.App.Services;
 
 /// <summary>
-/// bibliotaph.online for the smoke test: a web library with one folder holding one made-up book, which it has read
+/// bibliotaph.munkyc.dev for the smoke test: a web library with one folder holding one made-up book, which it has read
 /// already, so a connected PC lists and searches the book without downloading it and downloads it only to open it.
 /// Anything else it's asked, such as library sync, is unavailable, as when the server is down.
 /// </summary>
