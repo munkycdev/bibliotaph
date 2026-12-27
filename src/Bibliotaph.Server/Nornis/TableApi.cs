@@ -7,6 +7,7 @@ using Bibliotaph.Index;
 using Bibliotaph.Server.Accounts;
 using Bibliotaph.Server.Api;
 using Bibliotaph.Server.Libraries;
+using Bibliotaph.Server.Site;
 using Bibliotaph.Server.Storage;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +40,7 @@ public static class TableApi
                 ticket.UserId, ticket.WorldId, ticket.DocumentId, ticket.ViewerName ?? "");
             var at = ticket.StartPage is { } page ? $"?page={page.ToString(CultureInfo.InvariantCulture)}" : "";
             return Results.Redirect($"/guest/{ticket.DocumentId.ToString(CultureInfo.InvariantCulture)}{at}");
-        }).AllowAnonymous().RequireRateLimiting(NornisAuthentication.TableLimit);
+        }).AllowAnonymous().RequireRateLimiting(NornisAuthentication.TableLimit).MovesWithTheSite();
 
         var table = app.MapGroup("/api/table/{documentId:long}").RequireAuthorization(GuestAuthentication.Policy).RequireRateLimiting(ReadLinks.ReadLimit);
 

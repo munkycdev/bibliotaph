@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **New: a way to Bibliotaph's siblings.** On the web, a bar at the foot of every page except the readers leads to
+  [munkyc.dev](https://munkyc.dev), the home of Bibliotaph's maker and their other apps.
+- **The Send to Bibliotaph extension is ready for a new address.** Version 1.1 for Chrome and Edge works at
+  bibliotaph.munkyc.dev as well as bibliotaph.online, ahead of Bibliotaph on the web moving there. Your browser may ask
+  you to allow the new address when it updates.
+
 ## 1.7 · 28 November 2026
 
 New in 1.7.1486 (28 November 2026):

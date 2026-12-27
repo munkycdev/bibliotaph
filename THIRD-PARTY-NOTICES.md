@@ -15,11 +15,12 @@ are not relicensed under the GPL.
 | --- | --- | --- | --- |
 | DM Sans (Regular, Medium, SemiBold) | `src/Bibliotaph.App/Fonts/` | SIL Open Font License 1.1 | `src/Bibliotaph.App/Fonts/OFL-DMSans.txt` |
 | Libre Caslon Display | `src/Bibliotaph.App/Fonts/` | SIL Open Font License 1.1 | `src/Bibliotaph.App/Fonts/OFL-LibreCaslonDisplay.txt` |
+| Inter Light and Jost Light, each cut down to the letters of the munkyc.dev bar (`munkyc-wordmark.woff2`, `munkyc-tagline.woff2`) | `src/Bibliotaph.Web/wwwroot/fonts/` | SIL Open Font License 1.1 | `src/Bibliotaph.Web/wwwroot/fonts/OFL-Inter.txt`, `src/Bibliotaph.Web/wwwroot/fonts/OFL-Jost.txt` |
 | Lucide icons (SVG sources and the XAML geometry generated from them) | `tools/IconGen/lucide/`, `src/Bibliotaph.App/Icons/Icons.xaml` | ISC; icons derived from Feather are MIT | `tools/IconGen/lucide/LICENSE`, `src/Bibliotaph.App/Icons/LICENSE-lucide.txt` |
 | DM Sans, Libre Caslon Display and Lucide, embedded | `docs/bibliotaph-ui-mockups.html` | As above | As above; the embedded Lucide bundle keeps its own licence header |
 | PDF.js (Mozilla), with its viewer, fonts, character maps and colour profiles; its worker carries a one-line change, made by `tools/PdfJs/vendor.mjs` | `src/Bibliotaph.Web/wwwroot/lib/pdfjs/` | Apache-2.0; its standard fonts and colour profiles keep their own permissive licences | `src/Bibliotaph.Web/wwwroot/lib/pdfjs/LICENSE` |
 
-The fonts are unmodified and are not sold on their own. The app icon (`src/Bibliotaph.App/Assets/`) is artwork
+DM Sans and Libre Caslon Display are unmodified, and none of the fonts is sold on its own. The app icon (`src/Bibliotaph.App/Assets/`) is artwork
 drawn from Libre Caslon Display glyph outlines by `tools/AppIcon/make_icon.py`; the OFL does not restrict artwork
 made with the font.
 
@@ -75,6 +76,7 @@ the fonts and the icons; everything else runs only on the server.
 | Debian and the .NET container images the server is built on | Server | Each package's own free licence | https://github.com/dotnet/dotnet-docker |
 | PDF.js (Mozilla) | Browser | Apache-2.0 | https://github.com/mozilla/pdf.js |
 | DM Sans and Libre Caslon Display | Browser | SIL Open Font License 1.1 | https://github.com/googlefonts/dm-fonts, https://github.com/impallari/Libre-Caslon |
+| Inter and Jost (a few letters of each) | Browser | SIL Open Font License 1.1 | https://github.com/rsms/inter, https://github.com/indestructible-type/Jost |
 | Lucide icons | Browser | ISC; icons derived from Feather are MIT | https://github.com/lucide-icons/lucide |
 
 ## Book data from online catalogues

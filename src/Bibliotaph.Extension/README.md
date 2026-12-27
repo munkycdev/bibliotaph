@@ -9,10 +9,11 @@ can fetch covers kept on the services' image hosts. How the two talk to the site
 
 - `background.js`: the toolbar button, the page snapshot (the Windows app's in-app browser takes the same one), and the
   cover fetches.
-- `bibliotaph.js`: runs on bibliotaph.online. It marks the page so Settings can say the extension is installed, and on
-  `/online/receive` hands over the page and the covers with the same messages the bookmark sends.
-- Permissions: `activeTab` and `scripting` to read the page the button is clicked on; host access to bibliotaph.online
-  and to the services' sites and image hosts, for the covers. Nothing runs until the button is clicked.
+- `bibliotaph.js`: runs on Bibliotaph's pages, at bibliotaph.online and bibliotaph.munkyc.dev. It marks the page so
+  Settings can say the extension is installed, and on `/online/receive` hands over the page and the covers with the
+  same messages the bookmark sends.
+- Permissions: `activeTab` and `scripting` to read the page the button is clicked on; host access to Bibliotaph's two
+  addresses and to the services' sites and image hosts, for the covers. Nothing runs until the button is clicked.
 
 ## Trying it
 

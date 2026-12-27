@@ -3,6 +3,7 @@ using Bibliotaph.Catalog;
 using Bibliotaph.Processing;
 using Bibliotaph.Server.Auth;
 using Bibliotaph.Server.Libraries;
+using Bibliotaph.Server.Site;
 using Bibliotaph.Server.Storage;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -42,7 +43,7 @@ public static class NornisConnect
             properties.Items[ReturnItem] = returnTo;
             properties.Items["returnUrl"] = Step("storage", returnTo!);
             return Results.Challenge(properties, [Auth0SignIn.Id]);
-        }).AllowAnonymous();
+        }).AllowAnonymous().MovesWithTheSite();
 
         // Granted again even when connected already: it's silent, and it ties the connection to whoever Nornis has signed in.
         connect.MapGet("/storage", ([FromQuery(Name = "return")] string? returnTo, IConfiguration configuration) =>

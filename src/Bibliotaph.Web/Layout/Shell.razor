@@ -35,6 +35,7 @@ else if (_loading)
 else if (_me is null)
 {
     <SignInCard Problem="@SignInProblem" />
+    @((MarkupString)Footer.MunkycBar)
 }
 else if (PoppedOut)
 {
@@ -193,6 +194,7 @@ else
                 </nav>
                 <span>Version @Footer.Version</span>
             </footer>
+            @((MarkupString)Footer.MunkycBar)
         </div>
     </div>
     <CollectionDialog />
