@@ -46,7 +46,18 @@ param(
     [string] $KeyVault = 'kv-bibliotaph',
     [string] $Identity = 'id-bibliotaph',
     [string] $App = 'bibliotaph-app',
-    [string] $Domain = 'bibliotaph.online',
+
+    # The address people use, which the site's own links carry. Without it, the one the app runs with stays, or else
+    # bibliotaph.munkyc.dev.
+    [string] $Domain,
+    # The other addresses the app answers at. Their sign-in and storage callbacks are kept beside the domain's: connected
+    # PCs use bibliotaph.online for good, and a sign-in ends at the address it began at. Whether pages opened there move
+    # to the domain is the app's own setting (Server__FormerHosts__0 and on), which this script leaves as it is.
+    [string[]] $OtherDomains = @('bibliotaph.online', 'bibliotaph.munkyc.dev'),
+    # The Bibliotaph API's identifier in Auth0. It looks like an address but is only a name, which every token Nornis
+    # gets carries, so it stays when the domain changes.
+    [string] $ApiAudience = 'https://bibliotaph.online/api',
+
     [string] $GitHubRepository = 'munkycdev/bibliotaph',
     # The image CI pushes to GitHub's container registry, without its tag.
     [string] $Image = 'ghcr.io/munkycdev/bibliotaph-server',
@@ -76,7 +87,7 @@ param(
 
     # Nornis's web origin (https://nornis.app), its API's public address, and its API's identifier in Auth0, which the
     # nornis storage connection asks for. With all three, Nornis can connect to Bibliotaph; the Bibliotaph API's
-    # identifier is https://<domain>/api. The host Nornis's file links point at (its blob storage, such as
+    # identifier is -ApiAudience. The host Nornis's file links point at (its blob storage, such as
     # <account>.blob.core.windows.net) lets the reader open books uploaded to a world, and gets a CORS rule for this site
     # added to that account's Blob service. Once set, a later run without them keeps them.
     [string] $NornisOrigin,
@@ -89,7 +100,7 @@ param(
     # unless they're given too. A new Dropbox or Google ID, or Auth0 client ID, asks for its secret anyway.
     [ValidateSet('Microsoft', 'Auth0', 'Dropbox', 'GoogleDrive', 'GoogleBooks', 'RpgGeek')] [string[]] $Replace = @(),
 
-    # Adds the domain and www to the app and issues managed certificates. Needs the DNS records in place first.
+    # Adds the domains, and www for one with nothing before its name, to the app and issues managed certificates. Needs the DNS records in place first.
     [switch] $BindDomain
 )
 
@@ -209,10 +220,16 @@ function KnownSetting([string] $name) {
         Where-Object name -eq $name).value
 }
 
+$knownOrigin = KnownSetting 'Server__PublicOrigin'
+$Domain = $Domain ? $Domain : $knownOrigin ? ([uri] $knownOrigin).Host : 'bibliotaph.munkyc.dev'
+$domains = @(@($Domain) + $OtherDomains | Select-Object -Unique)
+# The addresses to give a service for one of the app's paths: one for each domain.
+function Addresses([string] $path) { ($domains | ForEach-Object { "https://$_$path" }) -join ', ' }
+
 Step 'OneDrive app registration'
 $signIn = Find ad app list --display-name 'Bibliotaph' --query "[?displayName=='Bibliotaph'] | [0].{appId:appId, id:id}" -o json
 # It connects people's OneDrive, here and on a developer's machine; signing in is Auth0's.
-$redirects = foreach ($origin in "https://$Domain", 'https://localhost:5179') { "$origin/storage/callback/onedrive" }
+$redirects = foreach ($origin in @($domains | ForEach-Object { "https://$_" }) + 'https://localhost:5179') { "$origin/storage/callback/onedrive" }
 if (-not $signIn) {
     $signIn = Json (az ad app create --display-name 'Bibliotaph' --sign-in-audience AzureADMultipleOrgs `
         --web-redirect-uris @redirects --query '{appId:appId, id:id}' -o json)
@@ -262,8 +279,8 @@ if ($Auth0Domain -or $Auth0ClientId) {
 }
 # The secret reference stays while the app's settings name it, which a run without the switches leaves as they were.
 if (SecretExists 'auth0') { $secrets += SecretRef 'auth0' }
-Write-Host "  In Auth0, the application's Allowed Callback URLs: https://$Domain/auth/callback/auth0, https://localhost:5179/auth/callback/auth0"
-Write-Host "  Allowed Logout URLs: https://$Domain/, https://localhost:5179/"
+Write-Host "  In Auth0, the application's Allowed Callback URLs: $(Addresses '/auth/callback/auth0'), https://localhost:5179/auth/callback/auth0"
+Write-Host "  Allowed Logout URLs: $(Addresses '/'), https://localhost:5179/"
 if (-not $Auth0Domain -and -not (SecretExists 'auth0')) {
     Write-Host '  Nobody can sign in until this runs with -Auth0Domain and -Auth0ClientId.' -ForegroundColor Yellow
 }
@@ -290,14 +307,14 @@ if (-not (StorageApp 'Dropbox' 'Dropbox' $DropboxAppKey "App secret for Dropbox 
     Write-Host '  Dropbox can be connected once this runs with -DropboxAppKey.' -ForegroundColor Yellow
 }
 Write-Host "  In Dropbox's App Console: Scoped access, Full Dropbox; permissions account_info.read, files.metadata.read, files.content.read"
-Write-Host "  Redirect URI https://$Domain/storage/callback/dropbox, Webhook URI https://$Domain/storage/notifications/dropbox"
+Write-Host "  Redirect URIs $(Addresses '/storage/callback/dropbox'); Webhook URIs $(Addresses '/storage/notifications/dropbox')"
 
 Step 'Google Drive'
 if (-not (StorageApp 'GoogleDrive' 'GoogleDrive' $GoogleClientId "Client secret for Google OAuth client $GoogleClientId")) {
     Write-Host '  Google Drive can be connected once this runs with -GoogleClientId.' -ForegroundColor Yellow
 }
 Write-Host "  In Google Cloud: enable the Google Drive API; OAuth consent screen with the scope .../auth/drive.readonly, published"
-Write-Host "  (In production), since a Testing app's sign-ins lapse after 7 days. Web client redirect URI https://$Domain/storage/callback/googledrive"
+Write-Host "  (In production), since a Testing app's sign-ins lapse after 7 days. Web client redirect URIs $(Addresses '/storage/callback/googledrive')"
 
 # The reader reads a Nornis book's byte ranges straight from Nornis's blob storage, from this site's origin: without a
 # CORS rule for it there, the browser blocks every read and the book can't be opened. Nornis's own provisioning adds the
@@ -321,7 +338,8 @@ function AllowReadsFrom([string] $blobHost, [string] $origin) {
         return
     }
     $rules = @($properties.cors.corsRules | Where-Object { $_ })
-    if ($rules | Where-Object { $_.allowedOrigins -contains $origin -or $_.allowedOrigins -contains '*' }) { return }
+    # A rule may name the origin, or cover it with a wildcard such as https://*.munkyc.dev or *.
+    if ($rules.allowedOrigins | Where-Object { $origin -like $_ }) { return }
     $rules += [pscustomobject]@{
         allowedOrigins  = @($origin)
         allowedMethods  = @('GET', 'HEAD', 'OPTIONS')
@@ -347,15 +365,15 @@ $NornisApiBase = $NornisApiBase ? $NornisApiBase : (KnownSetting 'Nornis__ApiBas
 $NornisApiAudience = $NornisApiAudience ? $NornisApiAudience : (KnownSetting 'Storage__Nornis__Audience')
 $NornisBlobHost = $NornisBlobHost ? ([uri]"https://$($NornisBlobHost -replace '^https?://', '')").Host : (KnownSetting 'Storage__Nornis__BlobHost')
 if ($NornisOrigin -and $NornisApiBase -and $NornisApiAudience) {
-    $providers += "Nornis__Audience=https://$Domain/api", "Nornis__Origin=$NornisOrigin", "Nornis__ApiBase=$NornisApiBase",
+    $providers += "Nornis__Audience=$ApiAudience", "Nornis__Origin=$NornisOrigin", "Nornis__ApiBase=$NornisApiBase",
         "Storage__Nornis__Audience=$NornisApiAudience"
     if ($NornisBlobHost) {
         $providers += "Storage__Nornis__BlobHost=$NornisBlobHost"
-        AllowReadsFrom $NornisBlobHost "https://$Domain"
+        foreach ($name in $domains) { AllowReadsFrom $NornisBlobHost "https://$name" }
     }
     else { Write-Host "  The reader can't open books uploaded to Nornis until this runs with -NornisBlobHost." -ForegroundColor Yellow }
-    Write-Host "  In Auth0: the API https://$Domain/api with scopes books:read, tickets:write and worlds:write; the application's"
-    Write-Host "  callback URL https://$Domain/storage/callback/nornis and the Refresh Token grant, with rotation"
+    Write-Host "  In Auth0: the API $ApiAudience with scopes books:read, tickets:write and worlds:write; the application's"
+    Write-Host "  callback URLs $(Addresses '/storage/callback/nornis') and the Refresh Token grant, with rotation"
 }
 else {
     Write-Host '  Nornis can connect once this runs with -NornisOrigin, -NornisApiBase and -NornisApiAudience.' -ForegroundColor Yellow
@@ -434,23 +452,30 @@ $appId = az containerapp show -n $App -g $ResourceGroup --query id -o tsv
 $fqdn = az containerapp show -n $App -g $ResourceGroup --query properties.configuration.ingress.fqdn -o tsv
 Write-Host "  running at https://$fqdn"
 
-Step 'Domain'
-if ($BindDomain) {
-    foreach ($hostname in $Domain, "www.$Domain") {
-        $bound = (Json (az containerapp hostname list -n $App -g $ResourceGroup -o json) | Where-Object name -eq $hostname).bindingType
-        if ($bound -eq 'SniEnabled') { Write-Host "  $hostname already has its certificate"; continue }
-        if (-not $bound) { az containerapp hostname add -n $App -g $ResourceGroup --hostname $hostname -o none }
-        az containerapp hostname bind -n $App -g $ResourceGroup --hostname $hostname --environment $cae.id `
-            --validation-method HTTP -o none
-        Write-Host "  $hostname bound with a managed certificate"
+Step 'Domains'
+# A name of its own, such as bibliotaph.online, has A records for itself and www; one under another, a CNAME.
+$hostnames = foreach ($name in $domains) {
+    if ($name.Split('.').Count -gt 2) { @{ name = $name; proof = 'CNAME' } }
+    else { @{ name = $name; proof = 'HTTP' }; @{ name = "www.$name"; proof = 'HTTP' } }
+}
+$bindings = @(Json (az containerapp hostname list -n $App -g $ResourceGroup -o json))
+$unbound = @($hostnames | Where-Object { ($bindings | Where-Object name -eq $_.name).bindingType -ne 'SniEnabled' })
+if (-not $unbound) { Write-Host "  $($hostnames.name -join ', ') have their certificates" }
+elseif ($BindDomain) {
+    foreach ($hostname in $unbound) {
+        if (-not ($bindings | Where-Object name -eq $hostname.name)) { az containerapp hostname add -n $App -g $ResourceGroup --hostname $hostname.name -o none }
+        az containerapp hostname bind -n $App -g $ResourceGroup --hostname $hostname.name --environment $cae.id `
+            --validation-method $hostname.proof -o none
+        Write-Host "  $($hostname.name) bound with a managed certificate"
     }
 }
 else {
-    Write-Host "  DNS records for $Domain (then run again with -BindDomain):"
-    Write-Host "    A    @           $($cae.ip)"
-    Write-Host "    A    www         $($cae.ip)"
-    Write-Host "    TXT  asuid       $($cae.verification)"
-    Write-Host "    TXT  asuid.www   $($cae.verification)"
+    Write-Host '  DNS records (then run again with -BindDomain):'
+    foreach ($hostname in $unbound) {
+        $record = $hostname.proof -eq 'CNAME' ? "CNAME  $($hostname.name)  $fqdn" : "A      $($hostname.name)  $($cae.ip)"
+        Write-Host "    $record"
+        Write-Host "    TXT    asuid.$($hostname.name)  $($cae.verification)"
+    }
 }
 
 Step 'GitHub Actions deploy identity'

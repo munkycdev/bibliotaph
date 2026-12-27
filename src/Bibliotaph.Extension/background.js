@@ -3,7 +3,10 @@
 // fetches the covers that tab asks for: here first, where the services' sites and image hosts need no permission
 // from them, else on the service's page itself. Nothing is sent anywhere but Bibliotaph, and only when clicked.
 
+// Where the button opens Bibliotaph, and every address its tab may then be at: bibliotaph.online's pages move to
+// bibliotaph.munkyc.dev, and the page waits for the tab, whichever address it ends at.
 const BIBLIOTAPH = 'https://bibliotaph.online';
+const ADDRESSES = [BIBLIOTAPH, 'https://bibliotaph.munkyc.dev'];
 const SITES = ['dndbeyond.com', 'demiplane.com', 'humblebundle.com', 'drivethrurpg.com', 'dmsguild.com'];
 const MOST_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -104,7 +107,7 @@ async function cover(url, serviceTab) {
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const tabId = sender.tab?.id;
-  if (!message || tabId === undefined || !sender.url?.startsWith(BIBLIOTAPH + '/')) return false;
+  if (!message || tabId === undefined || !ADDRESSES.some(address => sender.url?.startsWith(address + '/'))) return false;
   if (message.bibliotaph === 'take') {
     const page = waiting.get(tabId);
     reply(page ? { url: page.url, html: page.html } : null);

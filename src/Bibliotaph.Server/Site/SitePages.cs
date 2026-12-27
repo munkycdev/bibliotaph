@@ -50,11 +50,11 @@ public static partial class SitePages
     public static WebApplication MapSite(this WebApplication app)
     {
         foreach (var page in AllPages)
-            app.MapGet(page.Path, (HttpContext context) => WriteAsync(context, page.Path));
+            app.MapGet(page.Path, (HttpContext context) => WriteAsync(context, page.Path)).MovesWithTheSite();
 
         // Addresses given out before the pages had their own, and the other spelling.
-        app.MapGet("/privacy.html", () => Results.Redirect("/privacy", permanent: true));
-        app.MapGet("/licenses", () => Results.Redirect("/licences", permanent: true));
+        app.MapGet("/privacy.html", () => Results.Redirect("/privacy", permanent: true)).MovesWithTheSite();
+        app.MapGet("/licenses", () => Results.Redirect("/licences", permanent: true)).MovesWithTheSite();
 
         foreach (var (path, name) in Pictures)
             app.MapGet(path, (HttpContext context) =>
@@ -79,6 +79,7 @@ public static partial class SitePages
         var links = string.Join('\n', Footer.Links.Select(l => $"      <a href=\"{l.Href}\">{WebUtility.HtmlEncode(l.Label)}</a>"));
         var layout = Text("Site.layout.html")
             .Replace("{{links}}", links, StringComparison.Ordinal)
+            .Replace("{{munkyc}}", Footer.MunkycBar, StringComparison.Ordinal)
             .Replace("{{version}}", WebUtility.HtmlEncode(Footer.Version), StringComparison.Ordinal);
         var guide = SiteGuide.Chapters.ToDictionary(c => c.Name, c => Text($"Guide.{c.Name}.md"), StringComparer.Ordinal);
         var titles = guide.ToDictionary(g => g.Key, g => SiteGuide.Title(g.Value), StringComparer.Ordinal);

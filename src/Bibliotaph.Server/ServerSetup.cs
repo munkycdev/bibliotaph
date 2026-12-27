@@ -169,6 +169,7 @@ public static class ServerSetup
 
         app.UseForegroundRequests();
         app.UseAuthentication();
+        app.UseFormerHosts(app.Services.GetRequiredService<IOptions<ServerOptions>>().Value);
         app.UseClosedAccountGuard();
         app.UseCrossSiteGuard();
         app.UseAuthorization();
@@ -186,7 +187,7 @@ public static class ServerSetup
 
         // The Blazor WebAssembly client: its files, and its page for every other path so its router can take over.
         app.MapStaticAssets();
-        app.MapFallbackToFile("index.html");
+        app.MapFallbackToFile("index.html").MovesWithTheSite();
         return app;
     }
 }

@@ -1289,6 +1289,23 @@ a.bt-menuitem{text-decoration:none}
 .bt-sitefoot{border-top:1px solid var(--bt-line);margin-top:24px;padding:24px;font-size:12px;color:var(--bt-muted);text-align:center}
 .bt-sitefoot nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
 .bt-sitefoot .bt-tagline{display:block;margin-bottom:14px;font-size:16px}
+/* The munkyc.dev bar (Footer.MunkycBar): the last thing on every page but the readers, the same on each munkyc.dev app
+   and in both themes, so its colours and fonts are its own. Its side padding is that of the footer above it. */
+@font-face{font-family:'Munkyc Wordmark';src:url('../fonts/munkyc-wordmark.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'Munkyc Tagline';src:url('../fonts/munkyc-tagline.woff2') format('woff2');font-weight:300;font-display:swap}
+.munkyc-bar{display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:64px;padding:10px 24px;border-top:1px solid #353a37;background:#151716 url('../brand/munkyc-contours.svg') right center/auto 100% no-repeat;color:#f3f4f1;font-size:16px;font-weight:300;line-height:1.35;text-decoration:none}
+.munkyc-bar img{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px #fdf8ec80}
+.munkyc-bar b{font-family:'Munkyc Wordmark','DM Sans',sans-serif;font-weight:300;letter-spacing:.2em}
+.munkyc-bar span{margin-left:auto;margin-right:-.12em;font-family:'Munkyc Tagline','DM Sans',sans-serif;letter-spacing:.12em;white-space:nowrap;text-decoration:underline transparent 2px;text-underline-offset:5px}
+.munkyc-bar:hover span{text-decoration-color:#d9aa53}
+.munkyc-bar:focus-visible{outline:2px solid #d9aa53;outline-offset:-4px}
+.bt-workarea>.munkyc-bar{padding-inline:30px}
+.bt-signin:has(+.munkyc-bar){min-height:calc(100vh - 64px)}
+#bt-main:has(.bt-reader,.bt-binderreader)~.munkyc-bar,.bt-reader~.munkyc-bar{display:none}
+@media(min-width:1250px){.bt-workarea>.munkyc-bar{padding-inline:42px}}
+@media(max-width:850px){.bt-workarea>.munkyc-bar{padding-inline:22px}}
+@media(max-width:620px){.munkyc-bar,.bt-workarea>.munkyc-bar{padding-inline:18px}}
+@media(max-width:400px){.munkyc-bar span{margin-right:-.06em;letter-spacing:.06em}}
 .bt-licences .bt-poweredby{margin-top:4px;width:104px;height:24px}
 @media(max-width:620px){.bt-sitenav{gap:14px}.bt-sitehead{padding:16px}}
 /* The landing page: what Bibliotaph is, shown with small made-up pieces of the app beside the real screenshot. */

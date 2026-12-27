@@ -1,6 +1,7 @@
 using Bibliotaph.Api.Contracts;
 using Bibliotaph.Server.Accounts;
 using Bibliotaph.Server.Nornis;
+using Bibliotaph.Server.Site;
 using Bibliotaph.Server.Storage;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -47,7 +48,7 @@ public static class AuthEndpoints
                 if (!string.IsNullOrEmpty(invite)) properties.Items["invite"] = invite;
                 properties.Items["returnUrl"] = LocalOrHome(returnUrl);
                 return Results.Challenge(properties, [Auth0SignIn.Id]);
-            });
+            }).MovesWithTheSite();
 
         auth.MapGet("/complete", async (HttpContext context, AccountService accounts) =>
         {

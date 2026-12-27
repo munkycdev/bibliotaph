@@ -841,4 +841,6 @@ pages offer **Open your library** in place of **Sign in**, which goes to your Ho
 **b. Bibliotaph** at the top of the app's sidebar comes back to this page.
 
 The same links are under every page of the app too, except the readers, with the version that's running and a tagline,
-a different one each time the page loads. They open in a new tab, so whatever you had open stays as it was.
+a different one each time the page loads. They open in a new tab, so whatever you had open stays as it was. The dark bar
+below them, **this app has siblings**, opens [munkyc.dev](https://munkyc.dev), the home of Bibliotaph's maker and their
+other apps.
