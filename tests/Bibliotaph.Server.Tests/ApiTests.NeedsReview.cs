@@ -387,6 +387,33 @@ public abstract partial class ApiTests
         }
 
         [Fact]
+        public async Task A_book_owned_elsewhere_takes_the_record_of_its_publisher_when_lookups_run_while_it_is_being_added()
+        {
+            var ct = TestContext.Current.CancellationToken;
+            var user = await AddUserAsync(admin: false);
+            _catalogue.Name = "RPGGeek or Open Library";
+            _catalogue.FindsByTitleAlone = true;
+            _catalogue.Record = new BookRecord("RPGGeek", "7320", "", "Tomb of the Test", ["Ada Quill"], ["Example Press"], "2019");
+            await using var lease = await _factory.Services.GetRequiredService<UserLibraries>().OpenAsync(user.Id, ct);
+            var lookups = lease.Library.Get<ElsewhereLookups>();
+
+            // A run after each value is saved, as the one started with the library can come between any two of them.
+            var running = false;
+            lease.Library.Get<MetadataProjector>().Projected += (_, _) =>
+            {
+                if (running) return;
+                running = true;
+                Task.Run(() => lookups.RunAsync(ct: ct), ct).GetAwaiter().GetResult();
+                running = false;
+            };
+            var (added, _) = await lease.Library.Get<ElsewhereService>().AddAsync(new ElsewhereDraft("Tomb of the Test", Publisher: "Example Press"), ct);
+
+            var client = Client(user);
+            var details = await client.GetFromJsonAsync<BookDetails>($"/api/library/books/{added!.Value.Value}", ct);
+            Assert.Equal(new DetailRpgGeek("On RPGGeek as Tomb of the Test", "https://rpggeek.com/rpgitem/7320"), details!.RpgGeek);
+        }
+
+        [Fact]
         public async Task Needs_review_asks_whether_a_record_whose_title_isnt_printed_is_the_books_and_same_book_fills_it_in_as_the_catalogues()
         {
             var ct = TestContext.Current.CancellationToken;

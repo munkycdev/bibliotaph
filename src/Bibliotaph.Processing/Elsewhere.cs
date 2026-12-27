@@ -167,17 +167,19 @@ public sealed class ElsewhereService(EntryStore entries, ElsewhereStore matches,
 
     /// <summary>
     /// The fields the draft fills. The one game system box takes an edition too: "5e" names D&amp;D's 5th edition, which
-    /// implies its system, rather than a new system called 5e.
+    /// implies its system, rather than a new system called 5e. The title comes last: a lookup already running passes over
+    /// a book with no title, and one that found the title before the publisher would have nothing to check a record by,
+    /// and wouldn't ask about the book again.
     /// </summary>
     static IEnumerable<(MetadataField Field, string Typed)> Fields(ElsewhereDraft draft, Vocabulary vocabulary)
     {
-        yield return (MetadataFields.Title, draft.Title);
         if (!string.IsNullOrWhiteSpace(draft.System))
             yield return (vocabulary.Resolve("system", draft.System) is null && vocabulary.Resolve("edition", draft.System) is not null
                 ? MetadataFields.Edition : MetadataFields.System, draft.System);
         if (draft.Types is { Count: > 0 } types) yield return (MetadataFields.Types, string.Join(", ", types));
         if (!string.IsNullOrWhiteSpace(draft.Publisher)) yield return (MetadataFields.Publisher, draft.Publisher);
         if (draft.AlsoOwn is { Count: > 0 } owns) yield return (MetadataFields.AlsoOwn, string.Join(", ", owns));
+        yield return (MetadataFields.Title, draft.Title);
     }
 
     /// <summary>"Remove from library". Returns what Undo needs, or null for a card that isn't owned elsewhere.</summary>
