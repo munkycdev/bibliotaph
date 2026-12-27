@@ -56,7 +56,7 @@ written by `tools/LicenseNotices` from the package's own licence and notice file
 id, kept in `tools/LicenseNotices/texts/`), plus `packages\pdfium.txt` with the pdfium-binaries notices for the
 pinned PDFium build. The tool fails the build when a shipped package's licence is unknown or not GPL-3.0-compatible.
 
-## The web version (bibliotaph.online)
+## The web version (bibliotaph.munkyc.dev)
 
 What the web server runs, and what it sends to the browser. The browser gets the Blazor WebAssembly client, PDF.js,
 the fonts and the icons; everything else runs only on the server.

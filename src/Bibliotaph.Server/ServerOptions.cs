@@ -24,7 +24,7 @@ public sealed class ServerOptions
     /// <summary>A library nobody has used for this long is closed, so its connections and writer don't sit idle.</summary>
     public TimeSpan LibraryIdle { get; set; } = TimeSpan.FromMinutes(20);
 
-    /// <summary>The site's address as people reach it, such as https://bibliotaph.online, for the links it gives out. Unset, the request's own.</summary>
+    /// <summary>The site's address as people reach it, such as https://bibliotaph.munkyc.dev, for the links it gives out. Unset, the request's own.</summary>
     public string? PublicOrigin { get; set; }
 
     /// <summary>

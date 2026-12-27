@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Bibliotaph.App.Services;
 
 /// <summary>
-/// Settings > Devices, and the web library's books on a PC connected to a stand-in for bibliotaph.online
+/// Settings > Devices, and the web library's books on a PC connected to a stand-in for bibliotaph.munkyc.dev
 /// (<see cref="SmokeWebLibrary"/>): connecting for real needs the website and a browser.
 /// </summary>
 static partial class SmokeTest
@@ -86,7 +86,7 @@ static partial class SmokeTest
             () => "The web library's book's details offer no Keep offline.");
         var inspector = library.Inspector!;
         if (inspector.Locations[0] is not { IsWeb: true, CanShowInExplorer: false } location
-            || location.Path != $"bibliotaph.online › OneDrive · Smoke › RPG › Adventures › {Title}.pdf")
+            || location.Path != $"bibliotaph.munkyc.dev › OneDrive · Smoke › RPG › Adventures › {Title}.pdf")
             throw new InvalidOperationException($"The details show {inspector.Locations[0]} for the web library's book.");
         ((IToggleProvider)new CheckBoxAutomationPeer(Descendants<CheckBox>(window).First(c => c.Name == "KeepOffline")).GetPattern(PatternInterface.Toggle)).Toggle();
         await WaitUntilAsync(window, () => inspector is { IsKeptOffline: true, OfflineText: "Kept on this PC, so it opens without a connection." },

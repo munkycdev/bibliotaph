@@ -18,7 +18,7 @@ handouts spread over folders, and you keep thinking "I own something for this, b
   levels, quoting the page it found them on. Bibliotaph can download and run one itself (Qwen3, Llama 3.1, Mistral and
   others, or a model file you already have), or use Ollama, LM Studio or another model server you already have. Without it, everything else still works.
 
-**Prefer a browser?** [bibliotaph.online](https://bibliotaph.online) is Bibliotaph on the web, for books kept in
+**Prefer a browser?** [bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev) is Bibliotaph on the web, for books kept in
 OneDrive, Google Drive, Dropbox or a WebDAV server such as Nextcloud. It looks and works like the Windows app, and
 keeps your catalogue, never a copy of your books. It's invite-only for now. Connect the Windows app to it and your work
 is the same on every PC and browser. See [Bibliotaph on the web](docs/guide/web.md).
@@ -81,7 +81,7 @@ your PC, and the built-in AI runs there too. It connects to the internet only fo
   book's title to [AdventureLookup](https://adventurelookup.com), to suggest its title, authors, publisher and year; see
   [Cataloguing](docs/guide/cataloging.md#where-suggestions-come-from). With your own token or key (Settings > Online
   libraries), it asks [RPGGeek](https://rpggeek.com) and Google Books too, sending them the same. A PC connected to
-  your web library asks through bibliotaph.online instead, which holds its own.
+  your web library asks through bibliotaph.munkyc.dev instead, which holds its own.
 - **Online libraries.** When you open D&D Beyond, Demiplane, Humble Bundle or DriveThruRPG in Bibliotaph's browser, it
   talks to that site the way any browser does, signed in as you. Bibliotaph reads a page only when you press
   **Read this page**, and never sees or keeps your password; see [Online libraries](docs/guide/online-libraries.md).
@@ -93,7 +93,7 @@ your PC, and the built-in AI runs there too. It connects to the internet only fo
 
 Connecting the app to [your web library](docs/guide/web.md#connecting-a-windows-pc) in Settings > Devices is your
 choice too: then your work, what the AI found in your books and the text read from scanned pages are shared with your
-library at bibliotaph.online, never the books themselves.
+library at bibliotaph.munkyc.dev, never the books themselves.
 
 ## What it does
 
@@ -149,7 +149,7 @@ books you share with them, and **Send to Nornis** files pages as an excerpt ther
 
 ## The guide
 
-The guide is on the web too, a page per chapter, at [bibliotaph.online/guide](https://bibliotaph.online/guide).
+The guide is on the web too, a page per chapter, at [bibliotaph.munkyc.dev/guide](https://bibliotaph.munkyc.dev/guide).
 
 1. [Getting started](docs/guide/getting-started.md): install, the tour, add your folders, find your way around.
 2. [Searching](docs/guide/searching.md): search words, fields, Ask in plain English, questions to your library,
@@ -164,7 +164,7 @@ The guide is on the web too, a page per chapter, at [bibliotaph.online/guide](ht
 9. [AI](docs/guide/ai.md): what it does, what it sends, how to set it up, and scanning whole books.
 10. [OneDrive, drives and other PCs](docs/guide/onedrive-and-other-pcs.md): cloud files, USB drives, backups and sync.
 11. [Questions and answers](docs/guide/faq.md)
-12. [Bibliotaph on the web](docs/guide/web.md): bibliotaph.online, your library in the browser.
+12. [Bibliotaph on the web](docs/guide/web.md): bibliotaph.munkyc.dev, your library in the browser.
 13. [Using Bibliotaph with Nornis](docs/guide/nornis.md): connecting Nornis, so your Nornis sourcebooks live in your
     library.
 

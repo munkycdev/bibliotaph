@@ -55,7 +55,7 @@ public sealed class AdventureLookupCatalogue(HttpClient http, TimeProvider? cloc
         client.Timeout = TimeSpan.FromSeconds(30);
         var version = typeof(AdventureLookupCatalogue).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Bibliotaph", version));
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://bibliotaph.online)"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://bibliotaph.munkyc.dev)"));
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return client;
     }

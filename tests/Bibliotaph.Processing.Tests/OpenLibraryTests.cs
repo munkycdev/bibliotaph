@@ -48,7 +48,7 @@ public sealed class OpenLibraryTests
 
         var asked = Assert.Single(server.Asked);
         Assert.Equal("https://openlibrary.org/api/books?bibkeys=ISBN%3A9780555555552%2CISBN%3A9781234567897&format=json&jscmd=data", asked.RequestUri!.AbsoluteUri);
-        Assert.Contains("bibliotaph.online", asked.Headers.UserAgent.ToString(), StringComparison.Ordinal);
+        Assert.Contains("bibliotaph.munkyc.dev", asked.Headers.UserAgent.ToString(), StringComparison.Ordinal);
         Assert.Equal(("Open Library", "OL1M", "9781234567897", "The Owlbear Mill", "March 2019"),
             (record!.Source, record.Key, record.Isbn, record.Title, record.Published));
         Assert.Equal(["A. Example", "B. Example"], record.Authors);

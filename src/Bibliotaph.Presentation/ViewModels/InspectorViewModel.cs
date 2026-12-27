@@ -646,7 +646,7 @@ public sealed partial class InspectorViewModel : ObservableObject, IMetadataEdit
         _showingKept = false;
         OfflineText = kept ? "Kept on this PC, so it opens without a connection."
             : _webCopies!.Has(_webSource!.ContentHash) ? "Downloaded to this PC for now. It's let go when the room for downloads is needed."
-            : WebLibraryPaths.IsWebPath(_webSource.FullPath) ? "Downloaded from bibliotaph.online when you open it."
+            : WebLibraryPaths.IsWebPath(_webSource.FullPath) ? "Downloaded from bibliotaph.munkyc.dev when you open it."
             : "Downloaded from your storage when you open it.";
     }
 

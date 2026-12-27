@@ -20,7 +20,7 @@ public sealed partial class LibraryFolderItem(long id, string path, bool isWeb =
     [ObservableProperty]
     public partial string Path { get; set; } = path;
 
-    /// <summary>A folder in the web library, read through bibliotaph.online rather than from a disk here.</summary>
+    /// <summary>A folder in the web library, read through bibliotaph.munkyc.dev rather than from a disk here.</summary>
     public bool IsWeb { get; } = isWeb;
 
     /// <summary>The folder can't be read right now, so it offers Point to its new place.</summary>

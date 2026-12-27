@@ -4,9 +4,12 @@
 
 - **New: a way to Bibliotaph's siblings.** On the web, a bar at the foot of every page except the readers leads to
   [munkyc.dev](https://munkyc.dev), the home of Bibliotaph's maker and their other apps.
-- **The Send to Bibliotaph extension is ready for a new address.** Version 1.1 for Chrome and Edge works at
-  bibliotaph.munkyc.dev as well as bibliotaph.online, ahead of Bibliotaph on the web moving there. Your browser may ask
-  you to allow the new address when it updates.
+- **Bibliotaph on the web has moved to [bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev).** Pages opened at
+  bibliotaph.online go to the same page there, and connected PCs and Macs carry on without a change. You sign in once
+  more. Books you saved offline in the browser need saving again, and if you installed Bibliotaph from the browser or
+  use the Send to Bibliotaph bookmark, add them again from the new address.
+- **The Send to Bibliotaph extension opens the new address.** Version 1.1 for Chrome and Edge works at both. Your
+  browser may ask you to allow the new one when it updates.
 - **Fixed: a book added as owned elsewhere could miss its online lookup.** When it was added just as your library
   opened, its catalogue record could be left unused, with no second try.
 

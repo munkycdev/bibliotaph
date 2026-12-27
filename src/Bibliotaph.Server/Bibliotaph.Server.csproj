@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!--
-    bibliotaph.online: serves the web client and the API, signs people in, and holds each user's library as the same
+    bibliotaph.munkyc.dev: serves the web client and the API, signs people in, and holds each user's library as the same
     catalog.db and index.db the Windows app uses, one folder per user. Runs on Linux in a container (Dockerfile).
   -->
   <PropertyGroup>

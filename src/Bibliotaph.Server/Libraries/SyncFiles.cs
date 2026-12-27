@@ -1,4 +1,5 @@
 using Bibliotaph.Api.Contracts;
+using Bibliotaph.Catalog;
 using Bibliotaph.Core.Sync;
 using Bibliotaph.Processing;
 using Microsoft.Data.Sqlite;
@@ -20,7 +21,7 @@ public sealed class SyncFiles(string path)
     public const string WebDevice = "web";
 
     /// <summary>What the web library calls itself in other devices' sync status, as a PC is called by its name.</summary>
-    public const string WebMachine = "bibliotaph.online";
+    public const string WebMachine = WebLibraryPaths.Site;
 
     // Not pooled, so closing the library leaves nothing holding the file.
     readonly string _connection = new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 30 }.ToString();

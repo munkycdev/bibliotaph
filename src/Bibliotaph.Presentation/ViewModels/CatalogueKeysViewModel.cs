@@ -6,7 +6,7 @@ namespace Bibliotaph.Presentation.ViewModels;
 
 /// <summary>
 /// Settings › Online's book catalogues: the user's own RPGGeek token and Google Books key, for a computer that looks
-/// books up on its own rather than through bibliotaph.online. Each is kept where the app keeps secrets; a book none of
+/// books up on its own rather than through bibliotaph.munkyc.dev. Each is kept where the app keeps secrets; a book none of
 /// the catalogues found is asked again once one is saved.
 /// </summary>
 public sealed partial class CatalogueKeysViewModel(OwnCatalogues catalogues) : ObservableObject
