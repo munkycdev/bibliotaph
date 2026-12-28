@@ -9,14 +9,20 @@ namespace Bibliotaph.Presentation.Services;
 /// </summary>
 public sealed record AboutInfo(string Version, string? Commit, string Runtime, string Windows, string? Pdfium)
 {
+    /// <summary>Built with changes not yet committed, which a Mac build says of itself, so its commit isn't all of it.</summary>
+    public bool LocalChanges { get; init; }
+
     public const string SourceUrl = "https://github.com/munkycdev/bibliotaph";
     public const string IssuesUrl = SourceUrl + "/issues";
     /// <summary>The user guide, which starts at the README.</summary>
     public const string GuideUrl = SourceUrl + "#readme";
     public const string Copyright = "Copyright © 2026 munkycdev";
 
-    /// <summary>"1.0.0 (4578ab9)", or just the version for a build made outside git.</summary>
-    public string VersionText => Commit is null ? Version : $"{Version} ({Commit})";
+    /// <summary>"1.0.0 (4578ab9)", "1.0.0 (4578ab9, local changes)", or just the version for a build made outside git.</summary>
+    public string VersionText => Commit is null ? Version : $"{Version} ({BuildText})";
+
+    /// <summary>The commit, and whether there was more: what the Mac's About shows beside the version.</summary>
+    public string? BuildText => Commit is null ? null : LocalChanges ? $"{Commit}, local changes" : Commit;
 
     public string Details => string.Join(Environment.NewLine,
         $"Bibliotaph {VersionText}",
@@ -26,10 +32,15 @@ public sealed record AboutInfo(string Version, string? Commit, string Runtime, s
 
     public static AboutInfo ForThisApp()
     {
-        var informational = typeof(AboutInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+        // The app's own assembly: a Mac build stamps only its own version, from git.
+        var app = Assembly.GetEntryAssembly() ?? typeof(AboutInfo).Assembly;
+        var informational = app.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
         var (version, commit) = ParseVersion(informational);
         return new AboutInfo(version, commit, RuntimeInformation.FrameworkDescription,
-            $"Windows {Environment.OSVersion.Version.ToString(3)}", PdfiumVersion());
+            $"Windows {Environment.OSVersion.Version.ToString(3)}", PdfiumVersion())
+        {
+            LocalChanges = app.GetCustomAttributes<AssemblyMetadataAttribute>().Any(m => m.Key == "LocalChanges" && m.Value == "true"),
+        };
     }
 
     /// <summary>

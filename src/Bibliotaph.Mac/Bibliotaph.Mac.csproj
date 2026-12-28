@@ -10,7 +10,8 @@
     <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
     <ApplicationId>online.bibliotaph.mac</ApplicationId>
     <ApplicationTitle>Bibliotaph</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Stamped from git at build time by StampVersionFromGit below; these are what a build outside git says. -->
+    <ApplicationVersion>0</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AssemblyName>Bibliotaph</AssemblyName>
     <RootNamespace>Bibliotaph.Mac</RootNamespace>
@@ -39,6 +40,37 @@
     <BundleResource Include="$(MSBuildThisFileDirectory)..\..\THIRD-PARTY-NOTICES.md" LogicalName="THIRD-PARTY-NOTICES.md" />
     <None Include="$(RepoRoot)LICENSE" CopyToOutputDirectory="PreserveNewest" Link="licenses\LICENSE.txt" PublishFolderType="Resource" Visible="false" />
   </ItemGroup>
+
+  <!--
+    The Mac app has no release to stamp its version, so each build stamps it from the checkout it was built from, the way
+    a Windows release is numbered: MAJOR.MINOR.N, N the commits up to HEAD, so a Mac build and a Windows release of the
+    same commit say the same version, and every pull says a higher one. N is the bundle's build number too. The SDK
+    adds the commit to the informational version; uncommitted changes to tracked files add LocalChanges, which About
+    shows. Outside git, or with -p:StampVersionFromGit=false, the version stays MAJOR.MINOR.0.
+  -->
+  <Target Name="StampVersionFromGit" BeforeTargets="PrepareForBuild;GetAssemblyVersion" Condition="'$(StampVersionFromGit)' != 'false'">
+    <Exec Command="git rev-list --count HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" IgnoreExitCode="true"
+          StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitCommitCount" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitCountExit" />
+    </Exec>
+    <Exec Command="git status --porcelain --untracked-files=no" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true"
+          IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low" Condition="'$(_GitCountExit)' == '0'">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitChanges" />
+    </Exec>
+    <PropertyGroup Condition="'$(_GitCountExit)' == '0' and '$(_GitCommitCount)' != ''">
+      <Version>$([System.Version]::Parse('$(Version)').ToString(2)).$(_GitCommitCount.Trim())</Version>
+      <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+      <ApplicationVersion>$(_GitCommitCount.Trim())</ApplicationVersion>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_GitCountExit)' == '0' and '$(_GitChanges)' != ''">
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>LocalChanges</_Parameter1>
+        <_Parameter2>true</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+    <Message Importance="high" Text="Bibliotaph for Mac $(Version)" />
+  </Target>
 
   <!--
     The PDF worker, with its own runtime, in the bundle's Resources/pdfworker, where MacComposition points the worker
