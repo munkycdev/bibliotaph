@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.7 · 28 November 2026
+
+New in 1.7.1510 (27 December 2026):
+
 - **Fixed: your PCs and Macs sent their library to the web over and over, even overnight.** A device now sends its
   work only when it changed, and the web library ignores a copy that says nothing new, so the other devices aren't
   set merging again. This also covers devices still on an older version. A name combined into another term on one
@@ -29,8 +33,6 @@
   offline** in Settings > Devices turns it off, says how many are kept, and has **Download now**. A book's details say
   why it's kept. Unhearted or out of its binders, a book joins the other downloads. On Windows and the Mac (not
   OneDrive files there), and on the web for each browser that turns it on.
-
-## 1.7 · 28 November 2026
 
 New in 1.7.1486 (28 November 2026):
 
