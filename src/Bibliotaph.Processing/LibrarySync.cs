@@ -101,15 +101,22 @@ public sealed partial class LibrarySync : IHostedService, IDisposable
     /// <summary>A merge now: what the start, a changed file and the recheck run.</summary>
     public Task<SyncPass> SyncNowAsync(CancellationToken ct = default) => RunAsync(merge: true, ct);
 
+    /// <summary>
+    /// A merge now, for a PC that has just connected: its file is sent even if what it says was sent before, since
+    /// the web library may not have it.
+    /// </summary>
+    public Task<SyncPass> ResendAsync(CancellationToken ct = default) => RunAsync(merge: true, ct, resend: true);
+
     /// <summary>Writes this PC's file with what changed here, without reading the others': at close.</summary>
     public Task<SyncPass> WriteNowAsync(CancellationToken ct = default) => RunAsync(merge: false, ct);
 
-    async Task<SyncPass> RunAsync(bool merge, CancellationToken ct)
+    async Task<SyncPass> RunAsync(bool merge, CancellationToken ct, bool resend = false)
     {
         await _gate.WaitAsync(ct);
         try
         {
             lock (_lock) _firstUnwritten = null;
+            if (resend) _channelsWritten.Clear();
             return await PassAsync(merge, ct);
         }
         finally

@@ -103,6 +103,15 @@ public abstract partial class ApiTests
             Assert.True(sent.Wrote);
             Assert.Contains((await web.GetFromJsonAsync<CollectionList>("/api/collections", ct))!.Tree, c => c.Name == "Saltmarsh campaign");
 
+            // Once the two agree, sending the same work again keeps the file the web library has, so no other device
+            // reads it again, and the web library's own file stays as it was too.
+            for (var pass = 0; pass < 5 && (await pc.SyncNowAsync(ct)).Wrote; pass++) { }
+            Assert.False((await pc.SyncNowAsync(ct)).Wrote);
+            var stored = await _factory.Services.GetRequiredService<UserLibraries>().SyncFilesAsync(user.Id, ct);
+            var versions = (await stored.ListAsync(ct)).ToDictionary(f => f.Device, f => f.Version);
+            Assert.True((await pc.ResendAsync(ct)).Wrote);
+            Assert.Equal(versions, (await stored.ListAsync(ct)).ToDictionary(f => f.Device, f => f.Version));
+
             // Work done on the web reaches the PC once the web library has written its own file.
             (await web.PostAsJsonAsync("/api/collections", new CollectionName("Rime of the Frostmaiden", null), ct)).EnsureSuccessStatusCode();
             var merged = await WaitAsync(async () =>

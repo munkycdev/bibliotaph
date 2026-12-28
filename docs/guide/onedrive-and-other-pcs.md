@@ -163,7 +163,8 @@ book: the page you used as its cover, **Forget its text** (and **Read it again**
 open, the collections you said Never to, the cover picture you chose for a book you own elsewhere or the one it was
 imported with from an online library, and its Ask this book conversation. A book opens where you last left it, on whichever device you read it last. A change reaches the
 web a few seconds after you make it, and your other PCs within a minute or so. Where two PCs change the same thing, the
-newer change wins; changes to different things are all kept.
+newer change wins; changes to different things are all kept. When nothing has changed, nothing is sent, so a PC left
+open overnight doesn't keep sending its library.
 
 Settings about your library travel between your PCs too: the theme, whether every suggestion goes to Needs review, the
 page you start on, the Library's order while browsing and searching, Packs or Each file, site icons and how books owned

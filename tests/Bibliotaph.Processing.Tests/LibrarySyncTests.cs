@@ -34,6 +34,9 @@ public sealed class LibrarySyncTests : IAsyncLifetime
 
         public bool Has(string machine) => _files.ContainsKey(machine);
 
+        /// <summary>How many times each PC's file was sent.</summary>
+        public Dictionary<string, int> Writes { get; } = [];
+
         public string Text(string machine) => System.Text.Encoding.UTF8.GetString(_files[machine]);
 
         public async Task<SyncChannelRead> ReadAsync(string machine, CancellationToken ct)
@@ -56,6 +59,7 @@ public sealed class LibrarySyncTests : IAsyncLifetime
             using var stream = new MemoryStream();
             await write(stream, ct);
             _files[machine] = stream.ToArray();
+            Writes[machine] = Writes.GetValueOrDefault(machine) + 1;
             return null;
         }
     }
@@ -444,6 +448,51 @@ public sealed class LibrarySyncTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Work_on_a_book_this_PC_lacks_doesnt_have_it_send_its_file_again()
+    {
+        var abbey = await _desk.AddBookAsync('a');
+        await _laptop.AddBookAsync('a');
+        var crypt = await _desk.AddBookAsync('c');
+        await _desk.Metadata.SetValuesAsync(abbey, MetadataFields.Tags, ["Friday game"], Ct);
+        await _desk.Metadata.SetValuesAsync(crypt, MetadataFields.Tags, ["Spooky"], Ct);
+        await RoundAsync();
+        await _laptop.Sync.SyncNowAsync(Ct);
+        var sent = _hub.Writes["LAPTOP-2"];
+        var laptopFile = _hub.Text("LAPTOP-2");
+
+        // The crypt is only on the desk: on the laptop its work waits, and the laptop's own file has nothing new to say.
+        _desk.Later(5);
+        await _desk.Metadata.SetValuesAsync(crypt, MetadataFields.Tags, ["Spooky", "Undead"], Ct);
+        await _desk.Sync.SyncNowAsync(Ct);
+        _laptop.Later(5);
+        var laptop = await _laptop.Sync.SyncNowAsync(Ct);
+
+        Assert.Equal(["DESKTOP-1"], laptop.MergedFrom);
+        Assert.False(laptop.Wrote);
+        Assert.Equal(sent, _hub.Writes["LAPTOP-2"]);
+        Assert.Equal(laptopFile, _hub.Text("LAPTOP-2"));
+
+        // Work the laptop has does go.
+        _desk.Later(5);
+        await _desk.Metadata.SetValuesAsync(abbey, MetadataFields.Tags, ["Friday game", "Finale"], Ct);
+        await _desk.Sync.SyncNowAsync(Ct);
+        _laptop.Later(5);
+        Assert.True((await _laptop.Sync.SyncNowAsync(Ct)).Wrote);
+    }
+
+    [Fact]
+    public async Task Connecting_again_sends_the_file_even_when_nothing_changed()
+    {
+        var abbey = await _desk.AddBookAsync('a');
+        await _desk.Metadata.SetValuesAsync(abbey, MetadataFields.Tags, ["Friday game"], Ct);
+        await _desk.Sync.SyncNowAsync(Ct);
+        Assert.False((await _desk.Sync.SyncNowAsync(Ct)).Wrote);
+
+        Assert.True((await _desk.Sync.ResendAsync(Ct)).Wrote);
+        Assert.Equal(2, _hub.Writes["DESKTOP-1"]);
+    }
+
+    [Fact]
     public async Task Merging_the_same_files_again_changes_nothing()
     {
         var abbey = await _desk.AddBookAsync('a');
@@ -560,6 +609,75 @@ public sealed class LibrarySyncTests : IAsyncLifetime
         Assert.Empty(await _laptop.Vocabulary.GetPendingAsync(Ct));
         Assert.Equal("adventure", (await _laptop.Vocabulary.GetAsync(Ct)).Resolve("type", "scenario pack")?.Key);
         Assert.Equal(["adventure"], await _laptop.TypesAsync('a'));
+    }
+
+    [Fact]
+    public async Task A_term_combined_on_one_PC_while_still_proposed_on_the_other_settles_as_combined()
+    {
+        await _desk.Vocabulary.SeedAsync(Ct);
+        await _laptop.Vocabulary.SeedAsync(Ct);
+        var deskBook = await _desk.AddBookAsync('a');
+        var laptopBook = await _laptop.AddBookAsync('a');
+        await _desk.ProposeTypeAsync(deskBook, 'a', "Scenario Pack");
+        await _laptop.ProposeTypeAsync(laptopBook, 'a', "Scenario Pack");
+        _desk.Later(5);
+        await _desk.Vocabulary.AcceptPendingAsync(Assert.Single(await _desk.Vocabulary.GetPendingAsync(Ct)).Id, Ct);
+        Assert.True(await _desk.Vocabulary.MergeByKeyAsync("type", "adventure", "scenario-pack", Ct));
+
+        for (var round = 0; round < 3; round++)
+        {
+            _desk.Later(1);
+            _laptop.Later(1);
+            await RoundAsync();
+            await _laptop.Sync.SyncNowAsync(Ct);
+        }
+        _desk.Later(1);
+        _laptop.Later(1);
+
+        // The laptop shows it combined, as the desk does, so neither file keeps changing.
+        Assert.False((await _desk.Sync.SyncNowAsync(Ct)).Wrote);
+        Assert.False((await _laptop.Sync.SyncNowAsync(Ct)).Wrote);
+        Assert.Equal((TermState.Merged, "adventure"), await StateAsync(_desk));
+        Assert.Equal((TermState.Merged, "adventure"), await StateAsync(_laptop));
+        Assert.Equal(["adventure"], await _laptop.TypesAsync('a'));
+    }
+
+    [Fact]
+    public async Task A_term_combined_on_one_PC_and_turned_down_on_the_other_settles_as_combined()
+    {
+        await _desk.Vocabulary.SeedAsync(Ct);
+        await _laptop.Vocabulary.SeedAsync(Ct);
+        var deskBook = await _desk.AddBookAsync('a');
+        var laptopBook = await _laptop.AddBookAsync('a');
+        await _desk.ProposeTypeAsync(deskBook, 'a', "Scenario Pack");
+        await _laptop.ProposeTypeAsync(laptopBook, 'a', "Scenario Pack");
+        _desk.Later(5);
+        await _desk.Vocabulary.AcceptPendingAsync(Assert.Single(await _desk.Vocabulary.GetPendingAsync(Ct)).Id, Ct);
+        Assert.True(await _desk.Vocabulary.MergeByKeyAsync("type", "adventure", "scenario-pack", Ct));
+        _laptop.Later(10);
+        await _laptop.Vocabulary.RejectPendingAsync(Assert.Single(await _laptop.Vocabulary.GetPendingAsync(Ct)).Id, Ct);
+
+        for (var round = 0; round < 3; round++)
+        {
+            _desk.Later(1);
+            _laptop.Later(1);
+            await RoundAsync();
+            await _laptop.Sync.SyncNowAsync(Ct);
+        }
+        _desk.Later(1);
+        _laptop.Later(1);
+
+        Assert.False((await _desk.Sync.SyncNowAsync(Ct)).Wrote);
+        Assert.False((await _laptop.Sync.SyncNowAsync(Ct)).Wrote);
+        Assert.Equal((TermState.Merged, "adventure"), await StateAsync(_desk));
+        Assert.Equal((TermState.Merged, "adventure"), await StateAsync(_laptop));
+    }
+
+    static async Task<(TermState, string?)> StateAsync(Pc pc)
+    {
+        await using var db = pc.Catalog.CreateContext();
+        return await db.VocabularyTerms.Where(t => t.Vocabulary == "type" && t.Key == "scenario-pack").Select(t => ValueTuple.Create(t.State, t.MergedIntoKey))
+            .SingleAsync(Ct);
     }
 
     [Fact]

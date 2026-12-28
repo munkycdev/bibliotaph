@@ -236,7 +236,7 @@ public sealed partial class DevicesSectionViewModel(WebLibrary web, LibrarySync 
         // Merged now rather than at the next minute's look, so the web library's work shows here straight away.
         if (IsConnected)
         {
-            _ = Task.Run(() => sync.SyncNowAsync());
+            _ = Task.Run(() => sync.ResendAsync());
             shelf.Nudge();
         }
     }

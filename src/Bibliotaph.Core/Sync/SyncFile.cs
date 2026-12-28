@@ -1,4 +1,7 @@
+using System.Buffers.Binary;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
@@ -156,6 +159,44 @@ public static class SyncFile
                 throw new InvalidDataException("The sync file is damaged: " + ex.Message, ex);
             }
         }
+    }
+
+    /// <summary>
+    /// What a device's file says, as a hash: its machine name and its records with their fields, change times, tombstones
+    /// and aliases. When it was written and by which version of Bibliotaph don't count, so writing the same work again
+    /// gives the same fingerprint, and nobody need read it again.
+    /// </summary>
+    public static string Fingerprint(string machine, IEnumerable<SyncRecord> records)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var number = new byte[8];
+        void Text(string? text)
+        {
+            BinaryPrimitives.WriteInt64LittleEndian(number, text is null ? -1 : Encoding.UTF8.GetByteCount(text));
+            hash.AppendData(number);
+            if (text is not null) hash.AppendData(Encoding.UTF8.GetBytes(text));
+        }
+        void Number(long value)
+        {
+            BinaryPrimitives.WriteInt64LittleEndian(number, value);
+            hash.AppendData(number);
+        }
+        Text(machine);
+        foreach (var record in records.OrderBy(r => r.Key, StringComparer.Ordinal))
+        {
+            Text(record.Key);
+            Number(record.DeletedUtc?.Ticks ?? -1);
+            Number(record.Aliases.Count);
+            foreach (var alias in record.Aliases) Text(alias);
+            Number(record.Fields.Count);
+            foreach (var (name, field) in record.Fields.OrderBy(f => f.Key, StringComparer.Ordinal))
+            {
+                Text(name);
+                Text(field.Value);
+                Number(field.ChangedUtc.Ticks);
+            }
+        }
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
     static string Utc(DateTime time) =>
