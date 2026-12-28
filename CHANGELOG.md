@@ -2,13 +2,16 @@
 
 ## Unreleased
 
+## 1.7 · 28 November 2026
+
+New in 1.7.1515 (27 December 2026):
+
 - **Updating the Mac app is one command.** `build/mac-update.sh --open` pulls the latest code, builds from clean,
   replaces Bibliotaph in Applications and opens it. Building over an older build, or copying over the old app, could
   leave Bibliotaph closing as it opened.
 - **The Mac app says which build it is.** Each build numbers itself from the code it was built from, so **About
   Bibliotaph** shows a version such as 1.7.1394 (the same number a Windows release of that code has, going up with
   every pull) and the commit, with "local changes" when the folder had changes of your own.
-## 1.7 · 28 November 2026
 
 New in 1.7.1510 (27 December 2026):
 
