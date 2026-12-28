@@ -1261,6 +1261,8 @@ a.bt-menuitem{text-decoration:none}
 .bt-site .bt-eyebrow{display:block;margin-bottom:10px}
 .bt-policy h3{font-size:15px;font-weight:600;margin:24px 0 6px}
 .bt-policy code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--bt-side);padding:1px 4px;border-radius:3px}
+.bt-policy pre.bt-codeblock{background:var(--bt-side);padding:10px 14px;border-radius:6px;overflow-x:auto;line-height:1.5}
+.bt-policy pre.bt-codeblock code{background:none;padding:0;font-size:.88em}
 .bt-tablewrap{overflow-x:auto;margin-top:14px}
 .bt-tablewrap .bt-table{margin-top:0}
 .bt-policy .bt-table td{padding:8px 10px 8px 0;vertical-align:top;border-bottom:1px solid var(--bt-line);overflow-wrap:anywhere}

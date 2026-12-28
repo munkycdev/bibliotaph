@@ -34,6 +34,31 @@ public sealed class SiteMarkdownTests
     }
 
     [Fact]
+    public void A_fenced_block_keeps_its_lines_escaped_and_unread()
+    {
+        const string markdown = """
+            Then, in Terminal:
+
+            ```zsh
+            cd bibliotaph
+            dotnet build src/Bibliotaph.Mac -c Release # **not bold** <b>
+            ```
+
+            Done.
+            """;
+
+        var html = SiteMarkdown.ToHtml(markdown);
+
+        Assert.Equal("""
+            <p>Then, in Terminal:</p>
+            <pre class="bt-codeblock"><code>cd bibliotaph
+            dotnet build src/Bibliotaph.Mac -c Release # **not bold** &lt;b&gt;</code></pre>
+            <p>Done.</p>
+
+            """.Replace("\r\n", "\n", StringComparison.Ordinal), html);
+    }
+
+    [Fact]
     public void A_table_keeps_its_header_and_rows_and_links_bare_addresses()
     {
         const string markdown = """

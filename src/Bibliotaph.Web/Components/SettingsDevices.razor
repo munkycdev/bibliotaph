@@ -1,12 +1,13 @@
-@* Settings › Devices, the web's side of the Windows app's Web library: the PCs connected to this library, and
+@* Settings › Devices, the web's side of the desktop apps' Web library: the PCs and Macs connected to this library, and
    disconnecting one. *@
 @inject AccountClient AccountApi
 
 <section class="bt-section bt-subsection" aria-labelledby="pcs-heading">
-    <h3 class="bt-subheading" id="pcs-heading">Windows PCs</h3>
-    <p class="bt-copy">The Windows app can use this library too: in its Settings, choose Connect under Devices, then approve
-        the PC in your browser. Your corrections, hearts, notes, collections, binders, saved searches and pins are then merged
-        both ways, with the web and with every other PC connected to it.</p>
+    <h3 class="bt-subheading" id="pcs-heading">PCs and Macs</h3>
+    <p class="bt-copy">The Windows and Mac apps can use this library too: choose Connect under Devices in the Windows app's
+        Settings, or Bibliotaph › Your Web Library on a Mac, then approve the computer in your browser. Your corrections, hearts,
+        notes, collections, binders, saved searches and pins are then merged both ways, with the web and with every other
+        PC and Mac connected to it.</p>
     @foreach (var device in _devices ?? [])
     {
         <div class="bt-source bt-sourcerow">

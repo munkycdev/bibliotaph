@@ -124,8 +124,8 @@ for a spreadsheet. **Export JSON…** saves everything in the catalogue, for oth
 
 ## More than one PC
 
-To use your library on two Windows PCs, say a desktop and a laptop, connect each of them to your
-[web library](web.md) in **Settings > Devices**: **Connect…** opens bibliotaph.munkyc.dev in your browser, where you sign
+To use your library on two Windows PCs, say a desktop and a laptop, or a PC and a [Mac](mac.md), connect each of them
+to your [web library](web.md) in **Settings > Devices** (on a Mac, **Bibliotaph > Your Web Library…**): **Connect…** opens bibliotaph.munkyc.dev in your browser, where you sign
 in, check the code the app shows and approve the PC. The section then says whose library it's connected to and when it
 last merged, such as "Last merged from bibliotaph.munkyc.dev at 09:14.", and **Disconnect** ends it.
 
@@ -164,7 +164,7 @@ read by the AI once, wherever that happens first, and so are the text read from 
 book, what each book was found as online, and the reading of your pages for meaning. A new PC you connect takes all of
 that rather than doing it again: it doesn't look up books your other devices already looked up, and only **Look every
 book up again** in **Settings > Processing** asks the online libraries afresh. See
-[Connecting a Windows PC](web.md#connecting-a-windows-pc).
+[Connecting a PC or a Mac](web.md#connecting-a-pc-or-a-mac).
 
 Bibliotaph used to sync two PCs through a folder you picked, such as one in OneDrive. That's gone: the web library
 does the same for every PC, and for the web. The files it left in that folder (in **Bibliotaph sync**) aren't read any

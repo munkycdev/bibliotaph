@@ -17,6 +17,9 @@ then **Run anyway**.
 
 From then on, open Bibliotaph from the Start menu.
 
+On a Mac with Apple silicon, build the Mac app from the source code instead: see [Bibliotaph on a Mac](mac.md). The
+rest of this guide holds for it too.
+
 ### Updates
 
 An installed Bibliotaph checks for a new version when it starts and once a day, and downloads it in the background.

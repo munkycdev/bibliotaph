@@ -18,7 +18,7 @@ wrong, and your corrections always win: reading a book again, or a new AI sugges
 - **Book catalogues**: Bibliotaph sends the ISBNs a book prints to [Open Library](https://openlibrary.org), and the
   book's title to [AdventureLookup](https://adventurelookup.com), and suggests the title, authors, publisher and year
   their records give. On
-  bibliotaph.munkyc.dev, in the Windows app while it's [connected to bibliotaph.munkyc.dev](web.md#connecting-a-windows-pc),
+  bibliotaph.munkyc.dev, in the Windows app while it's [connected to bibliotaph.munkyc.dev](web.md#connecting-a-pc-or-a-mac),
   and in the Windows app on its own once you save
   [your own token or key](#your-own-rpggeek-token-and-google-books-key),
   [RPGGeek](https://rpggeek.com) and [Google Books](https://books.google.com) are asked too, and each field comes from
@@ -201,7 +201,7 @@ To try the lookup again without touching the books already found, click the butt
 online** in **Settings > Processing** and choose **Only the N not found**. On Windows the question's **Yes** is only
 those and **No** is every book. Either way the books are asked of the online libraries afresh: with your PC connected
 to your web library, a book another of your devices already looked up is otherwise given what that lookup found
-rather than being asked again (see [Connecting a Windows PC](web.md#connecting-a-windows-pc)).
+rather than being asked again (see [Connecting a PC or a Mac](web.md#connecting-a-pc-or-a-mac)).
 
 ### Catalogued wrong
 

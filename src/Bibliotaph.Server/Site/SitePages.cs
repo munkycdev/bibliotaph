@@ -24,7 +24,7 @@ public static partial class SitePages
             "Bibliotaph catalogues the RPG books, maps and handouts in your own folders and cloud storage, and finds the right book and the right page."),
         new("/about", "about", "About · Bibliotaph", "Why Bibliotaph exists, who makes it, and what it's built on."),
         new("/features", "features", "Features · Bibliotaph", "Everything Bibliotaph does: search inside every book, a catalogue that fills itself in, binders for the table, and more."),
-        new("/guide", "guide", "Guide · Bibliotaph", "How to use Bibliotaph, on Windows and the web: from installing it and adding your folders to binders, AI and more than one PC."),
+        new("/guide", "guide", "Guide · Bibliotaph", "How to use Bibliotaph, on Windows, the Mac and the web: from installing it and adding your folders to binders, AI and more than one PC."),
         new("/changelog", "changelog", "Change log · Bibliotaph", "What changed in each version of Bibliotaph."),
         new("/terms", "terms", "Terms of service · Bibliotaph", "The terms for using the Bibliotaph web service."),
         new("/privacy", "privacy", "Privacy · Bibliotaph", "What the Bibliotaph web service keeps about you and your library, why, and how to have it deleted."),

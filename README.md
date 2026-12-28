@@ -4,8 +4,8 @@
 
 **Find the right book, and the right page, in the RPG library you already have.**
 
-Bibliotaph is a free Windows app for game masters. Point it at the folders where your PDFs, maps and handouts live, and
-it builds a catalogue of them, right where they are. Then you can search every page of every book, filter by game system,
+Bibliotaph is a free Windows app for game masters, with a native Mac app you can build yourself. Point it at the
+folders where your PDFs, maps, handouts and music live, and it builds a catalogue of them, right where they are. Then you can search every page of every book, filter by game system,
 type and level, and open a book at the page you need.
 
 It's for you if you have a few hundred (or a few thousand) bundle downloads, crowdfunding rewards and scanned
@@ -20,8 +20,8 @@ handouts spread over folders, and you keep thinking "I own something for this, b
 
 **Prefer a browser?** [bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev) is Bibliotaph on the web, for books kept in
 OneDrive, Google Drive, Dropbox or a WebDAV server such as Nextcloud. It looks and works like the Windows app, and
-keeps your catalogue, never a copy of your books. It's invite-only for now. Connect the Windows app to it and your work
-is the same on every PC and browser. See [Bibliotaph on the web](docs/guide/web.md).
+keeps your catalogue, never a copy of your books. It's invite-only for now. Connect the Windows or Mac app to it and
+your work is the same on every PC, Mac and browser. See [Bibliotaph on the web](docs/guide/web.md).
 
 This is version 1.7. Everything below is in it, and [CHANGELOG.md](CHANGELOG.md) says what changed in each version.
 
@@ -51,6 +51,12 @@ Updates download by themselves. When one is ready, the sidebar says **Update rea
 when it suits you. Nothing restarts in the middle of a game.
 
 More in [Getting started](docs/guide/getting-started.md).
+
+### On a Mac
+
+The Mac app is a native app for Macs with Apple silicon on macOS 26 or later, built from the same code. It isn't
+signed by Apple yet, so there's no download: you build it from this repository with Xcode and the .NET 11 SDK, in a
+few commands. See [Bibliotaph on a Mac](docs/guide/mac.md).
 
 ## Code signing policy
 
@@ -91,7 +97,7 @@ your PC, and the built-in AI runs there too. It connects to the internet only fo
   another machine or a hosted service is your choice and is covered by its own terms; see
   [AI](docs/guide/ai.md#what-it-sends-and-where).
 
-Connecting the app to [your web library](docs/guide/web.md#connecting-a-windows-pc) in Settings > Devices is your
+Connecting the app to [your web library](docs/guide/web.md#connecting-a-pc-or-a-mac) in Settings > Devices is your
 choice too: then your work, what the AI found in your books and the text read from scanned pages are shared with your
 library at bibliotaph.munkyc.dev, never the books themselves.
 
@@ -136,11 +142,19 @@ collections you have. [Collections, favorites and pins](docs/guide/organizing.md
 
 **Gathers the pages you need.** A binder holds books and pages in your order, with your notes: a focused set of
 references, an adventure's maps and encounters, or any other pages you want together. A binder can hold pages of books
-you read online, too. Step through it with **Next** and **Previous**, and keep a rules binder at hand.
-[Binders](docs/guide/binders.md)
+you read online, too. Step through it with **Next** and **Previous**, and keep a rules binder at hand. Music and
+sound in a binder are cues: a section's play button changes the scene, cross-fading the music and starting its
+ambience. [Binders](docs/guide/binders.md)
+
+**Plays your music and sound.** Soundtracks, ambience and sound effects are catalogued like books, by their tags, with
+a folder of tracks as one album. Play them in the player along the foot of the window while you read: music one track
+after another, up to three loops of ambience under it with their own volumes, and sound effects played once over the
+top, with cross-fades between them. The keyboard's media keys and the system's media controls work it.
+[Music and ambience](docs/guide/reading.md#music-and-ambience)
 
 **Looks after your work.** Weekly backups, restore on a new PC, export to a spreadsheet, and the same work on every
-PC through your web library. [OneDrive, drives and other PCs](docs/guide/onedrive-and-other-pcs.md)
+PC and Mac through your web library, which also passes on what one device already looked up or read in a book, so a
+new PC doesn't do it again. [OneDrive, drives and other PCs](docs/guide/onedrive-and-other-pcs.md)
 
 **Works with Nornis.** Connect [Nornis](https://nornis.app), a campaign app from the same maker, to your web library
 and your worlds get collections of their own, Nornis can search and read the books in them, your players can read the
@@ -165,7 +179,8 @@ The guide is on the web too, a page per chapter, at [bibliotaph.munkyc.dev/guide
 10. [OneDrive, drives and other PCs](docs/guide/onedrive-and-other-pcs.md): cloud files, USB drives, backups and sync.
 11. [Questions and answers](docs/guide/faq.md)
 12. [Bibliotaph on the web](docs/guide/web.md): bibliotaph.munkyc.dev, your library in the browser.
-13. [Using Bibliotaph with Nornis](docs/guide/nornis.md): connecting Nornis, so your Nornis sourcebooks live in your
+13. [Bibliotaph on a Mac](docs/guide/mac.md): building the Mac app, finding your way around it, and what's its own.
+14. [Using Bibliotaph with Nornis](docs/guide/nornis.md): connecting Nornis, so your Nornis sourcebooks live in your
     library.
 
 ## Help and feedback
@@ -178,7 +193,9 @@ Security problems go through private vulnerability reporting; see [SECURITY.md](
 
 ## For developers
 
-Bibliotaph is a WPF app on .NET 11, with PDFium in isolated worker processes and SQLite with FTS5 for search. Build
+Bibliotaph is a WPF app on .NET 11, with PDFium in isolated worker processes and SQLite with FTS5 for search. The
+Mac app is AppKit in C# over the same view models (`Bibliotaph.Presentation`), and the web version is ASP.NET Core
+with a Blazor WebAssembly front end. Build
 steps, the verify script, the project layout and how to contribute are in [CONTRIBUTING.md](CONTRIBUTING.md). The
 design is in [docs/architecture.md](docs/architecture.md), and what each feature does in
 [docs/features.md](docs/features.md).

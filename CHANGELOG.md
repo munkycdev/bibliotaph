@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **New in the guide: [Bibliotaph on a Mac](docs/guide/mac.md).** The native Mac app, for Macs with Apple silicon, is
+  now in the README, the guide and on the site's home, features and about pages, with how to build it from the source
+  code (it has no signed download yet), its menus and shortcuts, and what it does its own way. The home and features
+  pages also cover music and sound cues, search by meaning, the Summary page, Nornis, books looked up once for all your
+  devices, and storage connected straight from the Windows app.
+- **The web's Connect page and Settings › Devices name Macs as well as PCs,** since a Mac connects to your web
+  library the same way.
 - **New: a way to Bibliotaph's siblings.** On the web, a bar at the foot of every page except the readers leads to
   [munkyc.dev](https://munkyc.dev), the home of Bibliotaph's maker and their other apps.
 - **Bibliotaph on the web has moved to [bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev).** Pages opened at
@@ -678,12 +685,12 @@ New in 1.4.943 (28 October 2026):
 - **Your web library's books on your PC.** A PC connected to bibliotaph.online shows the books in your online storage
   as well as its own: each web library folder is a library folder in Settings > Library, its books searchable without
   being downloaded, and the PC's AI reads them as it reads the rest. A book is downloaded only to open it, or to read
-  its scanned pages. See [Bibliotaph on the web](docs/guide/web.md#connecting-a-windows-pc).
+  its scanned pages. See [Bibliotaph on the web](docs/guide/web.md#connecting-a-pc-or-a-mac).
 - **Web library books offline.** Opening a book only your web library has shows the download's progress, and the
   download is kept for next time, up to the room you set in Settings > Devices (5 GB to start). **Keep offline on this
   PC**, in a book's details, keeps one for reading without a connection, and **Open in another app** opens the
   downloaded copy. A book the web library couldn't read is read on the PC instead. See
-  [Bibliotaph on the web](docs/guide/web.md#connecting-a-windows-pc).
+  [Bibliotaph on the web](docs/guide/web.md#connecting-a-pc-or-a-mac).
 - **No blank page after an update.** On bibliotaph.online, while your library comes back from storage after an update
   or a restart, the page says so with how long it has taken, and opens your library when it's back, rather than
   staying empty for minutes. The server also starts bringing back the libraries of people who signed in lately as soon
@@ -758,17 +765,17 @@ New in 1.3.877 (26 October 2026):
 - **Connect a Windows PC to your web library.** Settings > Devices in the Windows app opens bibliotaph.online in your
   browser, where you check the code the app shows and approve the PC; it gets a key of its own, kept in Windows
   Credential Manager. Settings ΓÇ║ Devices on the web lists connected PCs and disconnects them. See
-  [Connecting a Windows PC](docs/guide/web.md#connecting-a-windows-pc).
+  [Connecting a PC or a Mac](docs/guide/web.md#connecting-a-pc-or-a-mac).
 - **Your work syncs between the Windows app and the web.** A connected PC and bibliotaph.online merge your corrections,
   hearts, notes, collections, binders, saved searches, pins and Needs review answers both ways: a change goes up a few
   seconds after you make it and comes down within a minute or so. Settings > Devices says when it last merged. The app still works offline and catches up when it's back.
 - **The AI reads each book once, for all your devices.** With a PC connected to your web library, what the AI found
   in a book is shared by the file's contents: the web library gets the PC's suggestions for the same file, ready in
   Needs review without an AI key of its own, and a book the AI has already read on one device isn't sent to the AI on
-  another. Whole-book scans are shared the same way. See [Connecting a Windows PC](docs/guide/web.md#connecting-a-windows-pc).
+  another. Whole-book scans are shared the same way. See [Connecting a PC or a Mac](docs/guide/web.md#connecting-a-pc-or-a-mac).
 - **Scanned pages are read once, for all your devices.** The text OCR read on a scanned book is shared by the file's
   contents too, so a book the PC read is searchable in your web library straight away, and the other way round, without
-  reading its pages again. See [Connecting a Windows PC](docs/guide/web.md#connecting-a-windows-pc).
+  reading its pages again. See [Connecting a PC or a Mac](docs/guide/web.md#connecting-a-pc-or-a-mac).
 - **Cataloguing with AI starts sooner after OCR.** A book waiting for its scanned pages is catalogued as soon as they're
   read, instead of up to two minutes later.
 - **Needs review forgets a removed folder's books.** Removing a library folder, on the web or in the Windows app, left
