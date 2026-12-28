@@ -32,8 +32,18 @@ open src/Bibliotaph.Mac/bin/Release/net11.0-macos/osx-arm64/Bibliotaph.app
 Drag **Bibliotaph.app** from that folder into **Applications** to keep it, and open it from there or from Launchpad
 like any other app.
 
-To get a newer version, go back to the same folder, then run `git pull` and the `dotnet build` line again. A Mac app you
-build yourself doesn't update itself, and **Restart to Update** never appears in it.
+To get a newer version, go back to the same folder and run:
+
+```zsh
+build/mac-update.sh --open
+```
+
+It pulls the latest code, builds the app from clean, checks its signature, quits Bibliotaph if it's open, replaces
+**Bibliotaph.app** in **Applications** and opens it. Leave out `--open` to only install it, or add `--no-pull` to
+build what you have. Building by hand works too, but delete `src/Bibliotaph.Mac/bin` and `src/Bibliotaph.Mac/obj`
+first, and delete the old app before copying the new one in: a build or a copy over an older one can leave a file
+whose signature no longer matches, and macOS then closes Bibliotaph as it opens. A Mac app you build yourself doesn't
+update itself, and **Restart to Update** never appears in it.
 
 Each build numbers itself from the code it was built from: **Bibliotaph › About Bibliotaph** shows, for example,
 **Version 1.7.1394 (3335126)**. The last number counts the changes up to that build, so it goes up with every pull,
