@@ -2,7 +2,7 @@
 
 [Bibliotaph](README.md) › Contributing
 
-Bibliotaph is a WPF app on .NET 11. PDFium runs in a small pool of isolated worker processes, user work lives in one
+Bibliotaph is a WPF app on .NET 11, with a native Mac app and a web version built from the same code. PDFium runs in a small pool of isolated worker processes, user work lives in one
 SQLite file (`catalog.db`, EF Core with migrations) and a rebuildable search index in another (`index.db`, plain SQL
 with FTS5), and an in-process durable job queue does the reading.
 
@@ -33,6 +33,28 @@ dotnet run --project src\Bibliotaph.App -- --data-root $env:TEMP\bibliotaph-scra
 
 `--smoke-test` opens the window, visits every screen in light and dark, and exits with 0 or 1. CI runs it on every pull
 request and every push to main that changes the Windows app.
+
+## Build the Mac app
+
+The Mac app (`src/Bibliotaph.Mac`) needs a Mac with Apple silicon on macOS 26 or later, Xcode (opened once, so it
+finishes installing), the .NET 11 SDK for Arm64 and the macOS workload. It isn't in `Bibliotaph.slnx`, whose build and
+CI run on Windows without that workload.
+
+```zsh
+dotnet workload install macos
+dotnet build src/Bibliotaph.Mac -c Release
+open src/Bibliotaph.Mac/bin/Release/net11.0-macos/osx-arm64/Bibliotaph.app
+```
+
+It keeps its databases, logs and secrets in `~/Library/Application Support/Bibliotaph`; `--data-root` works as on
+Windows (`open -n Bibliotaph.app --args --data-root ~/BibliotaphScratch`), and keeps secrets in memory so a throwaway
+library can't sync into your web library. The build bundles the PDF worker in the app's `Resources/pdfworker`. New Mac
+views follow [docs/mac-design.md](docs/mac-design.md).
+
+Connecting OneDrive, Dropbox or Google Drive inside the desktop apps needs OAuth client IDs of your own, registered
+with each provider for a desktop app with a loopback redirect, given at build time as the environment variables
+`BIBLIOTAPH_ONEDRIVE_CLIENT_ID`, `BIBLIOTAPH_DROPBOX_CLIENT_ID` and `BIBLIOTAPH_GOOGLEDRIVE_CLIENT_ID`. A build without
+them offers WebDAV only. The release workflow sets them for the Windows installer.
 
 ## The verify script
 
@@ -81,7 +103,16 @@ skipped. The Test step ends with the fifteen slowest tests, which is where to lo
 | `src/Bibliotaph.Pdf.Host` | Worker pool, job objects, restarts, poison-page tracking. |
 | `src/Bibliotaph.PdfWorker` | The only process that runs PDFium. Ships in the app's `pdfworker\` folder. |
 | `src/Bibliotaph.Viewer` | The page viewer. |
+| `src/Bibliotaph.Audio` | An audio file's tags, length and artwork, read only (ATL.NET). |
+| `src/Bibliotaph.Ebooks` | EPUB and Kindle books: their pages, contents and text. |
+| `src/Bibliotaph.Storage` | Connected storage (OneDrive, Dropbox, Google Drive, WebDAV), shared by the server and the desktop apps. |
+| `src/Bibliotaph.Presentation` | The view models and the services they use, with no UI framework, shared by the Windows and Mac apps. |
 | `src/Bibliotaph.App` | The WPF shell, theme, fonts, icons and composition root. |
+| `src/Bibliotaph.Mac` | The native Mac app: AppKit views in C# over Presentation's view models. Not in the solution. |
+| `src/Bibliotaph.Server` | bibliotaph.munkyc.dev: the ASP.NET Core host, API, sign-in and the public site. |
+| `src/Bibliotaph.Web` | The web app's browser side, Blazor WebAssembly. |
+| `src/Bibliotaph.Api.Contracts` | The web API's requests and responses, shared by the server and its clients. |
+| `src/Bibliotaph.Extension` | The Send to Bibliotaph browser extension for Chrome and Edge. |
 | `tests/` | xUnit v3 on Microsoft Testing Platform. PDF tests build synthetic PDFs at run time. |
 | `build/` | The verify script, and the script that fetches the built-in AI's engine. |
 | `tools/IconGen` | Turns the Lucide SVGs it holds into `src/Bibliotaph.App/Icons/Icons.xaml`. |

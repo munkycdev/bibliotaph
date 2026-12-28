@@ -7,8 +7,8 @@ namespace Bibliotaph.Server.Site;
 
 /// <summary>
 /// The repository's own Markdown (the change log, the third-party notices, the user guide) as HTML for the site's pages.
-/// It knows only what those files use: headings, paragraphs, lists (numbered and nested too), tables, rules, code, bold,
-/// italic and links. Everything is escaped first, so nothing in a file reaches the page as markup.
+/// It knows only what those files use: headings, paragraphs, lists (numbered and nested too), tables, rules, code and
+/// fenced code blocks, bold, italic and links. Everything is escaped first, so nothing in a file reaches the page as markup.
 /// </summary>
 public static partial class SiteMarkdown
 {
@@ -39,6 +39,15 @@ public static partial class SiteMarkdown
                     html.Append($"<h{level} id=\"{Slug(text)}\">{Inline(text, link)}</h{level}>\n");
                 }
                 i++;
+            }
+            else if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+            {
+                // A fenced block, such as the commands that build the Mac app: kept line for line, escaped, never read as Markdown.
+                var code = new List<string>();
+                for (i++; i < lines.Length && !lines[i].TrimStart().StartsWith("```", StringComparison.Ordinal); i++)
+                    code.Add(lines[i]);
+                i++;
+                html.Append("<pre class=\"bt-codeblock\"><code>").Append(WebUtility.HtmlEncode(string.Join('\n', code))).Append("</code></pre>\n");
             }
             else if (line.Trim() == "---")
             {
@@ -96,7 +105,8 @@ public static partial class SiteMarkdown
     }
 
     static bool StartsBlock(string line) =>
-        ListItem().IsMatch(line) || line.StartsWith('|') || line.Trim() == "---" || Heading().IsMatch(line);
+        ListItem().IsMatch(line) || line.StartsWith('|') || line.Trim() == "---" || Heading().IsMatch(line)
+        || line.TrimStart().StartsWith("```", StringComparison.Ordinal);
 
     static bool Indented(string line) => line.StartsWith(' ') && line.Trim().Length > 0;
 

@@ -27,7 +27,7 @@ that name, so RPGGeek can be searched by the book's line; when you paste a book'
 only the number in it is sent). If you set up AI with a model server, book excerpts go to that server, and
 only that server. See [AI](ai.md). If you connect the app to your web library at bibliotaph.munkyc.dev, your work and what
 the AI found in your books are shared with it, never the books themselves; see
-[Bibliotaph on the web](web.md#connecting-a-windows-pc). When you sign in to D&D Beyond or a store in Bibliotaph's
+[Bibliotaph on the web](web.md#connecting-a-pc-or-a-mac). When you sign in to D&D Beyond or a store in Bibliotaph's
 browser, that site sees you as it would in any browser, and nothing about your library goes to it.
 
 **Where are my passwords kept?**
@@ -46,7 +46,9 @@ Bibliotaph isn't code-signed, so Windows doesn't recognize the publisher. Click 
 Only download it from this project's [Releases page](https://github.com/munkycdev/bibliotaph/releases/latest).
 
 **Does it run on a Mac, Linux, a phone or a tablet?**
-No. Bibliotaph is a Windows app, for Windows 10 (version 1809 or later) and Windows 11.
+The app to install is for Windows 10 (version 1809 or later) and Windows 11. There's a native Mac app too, for Macs
+with Apple silicon, which you build yourself from the source code for now; see [Bibliotaph on a Mac](mac.md). On
+Linux, a phone or a tablet, use [Bibliotaph on the web](web.md) in the browser, which installs as an app.
 
 **Does it cost anything?**
 No. It's free and open source, under the GNU General Public License.

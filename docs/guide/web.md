@@ -6,7 +6,7 @@
 cloud storage. It looks and works like the Windows app: connect your OneDrive, Dropbox, Google Drive or a WebDAV
 server such as Nextcloud, add folders from it, and search, read, catalogue and organise your books there, with
 binders, online libraries, AI and Needs review as on Windows. Your books stay in your storage. Connect the Windows app
-to it and your work is the same on every PC and browser. It's invite-only for now.
+or the [Mac app](mac.md) to it and your work is the same on every PC, Mac and browser. It's invite-only for now.
 
 This page covers what's different on the web; the rest of the guide is written for the Windows app, and most of it
 works the same way here.
@@ -41,7 +41,7 @@ record of how far you got, as the Windows app's.
 
 **Settings**, at the bottom of the sidebar, is laid out as in the Windows app: *Make yourself at home.*, with a list of
 sections beside the one you're in, in the Windows app's groups: **BOOKS** holds **Library** (your storage and the
-folders from it), **Online libraries** and **Devices** (your Windows PCs and the books kept in this browser);
+folders from it), **Online libraries** and **Devices** (your PCs and Macs, and the books kept in this browser);
 **CATALOGUING** holds **Processing**, **AI** and **Vocabulary**; **YOU** holds **Preferences** (light or dark, where
 Bibliotaph opens and what waits for review), **Passwords**, **Backup** and **Account**; and **ADMIN**, for those who can
 invite, holds **Members** (invitations and accounts). Each page is headed as its entry is. The address names the section, such as
@@ -653,15 +653,20 @@ your library find pages by meaning as well as by words. It's off until you tick 
 request on your key; it goes slowly, pauses while you're using the AI, carries on where it was, and Settings says how
 far it has got.
 
-## Connecting a Windows PC
+## Connecting a PC or a Mac
 
-The Windows app can connect to your web library, the way a TV signs in to a streaming service:
+The Windows app and the [Mac app](mac.md) can connect to your web library, the way a TV signs in to a streaming
+service:
 
-1. In the Windows app, open **Settings > Devices** and click **Connect…**. Your browser opens bibliotaph.munkyc.dev's
+1. In the Windows app, open **Settings > Devices** and click **Connect…**. On a Mac, choose
+   **Bibliotaph > Your Web Library…** and click **Connect…**. Your browser opens bibliotaph.munkyc.dev's
    **Connect a PC** page, and the app shows a code such as K7XQ-M2PD.
-2. Sign in if asked, check the page shows the same code, and click **Connect**. Only connect a PC you just asked to
-   connect. **Don't connect** turns it away.
-3. The app says whose library it's connected to. It has a key of its own, kept in Windows Credential Manager on that PC.
+2. Sign in if asked, check the page shows the same code, and click **Connect**. Only connect a computer you just asked
+   to connect. **Don't connect** turns it away.
+3. The app says whose library it's connected to. It has a key of its own, kept on that computer: in Windows Credential
+   Manager on a PC, and in a file only your account can read on a Mac.
+
+Everything below about a connected PC holds for a connected Mac too.
 
 Once connected, your work is merged both ways, with the web and [your other PCs](onedrive-and-other-pcs.md#more-than-one-pc): your
 corrections, hearts, notes, collections, saved searches, binders, pins, vocabulary, books you own elsewhere and your

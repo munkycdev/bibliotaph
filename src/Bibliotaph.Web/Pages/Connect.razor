@@ -1,12 +1,12 @@
 @page "/connect"
-@* Where the Windows app sends the browser when it connects to the library: /connect?code=<the code the PC shows>. *@
+@* Where the Windows or Mac app sends the browser when it connects to the library: /connect?code=<the code the app shows>. *@
 @inject AccountClient AccountApi
 @inject NavigationManager Navigation
 
 <PageHeading Title="Connect a PC" />
 
 <section class="bt-section" aria-labelledby="connect-heading">
-    <h2 id="connect-heading">Windows app</h2>
+    <h2 id="connect-heading">Windows or Mac app</h2>
     @if (_loading)
     {
         <p class="bt-copy">Loading…</p>
@@ -18,7 +18,7 @@
     }
     else if (_request is null)
     {
-        <p class="bt-copy">That request has expired or was already answered. In the Windows app, choose Connect again in Settings.</p>
+        <p class="bt-copy">That request has expired or was already answered. In the app on your computer, choose Connect again in Settings.</p>
         <div class="bt-actions"><a class="bt-button" href="settings#devices">Go to Settings</a></div>
     }
     else
@@ -26,8 +26,8 @@
         <div class="bt-source bt-pending" role="alertdialog" aria-labelledby="connect-name" aria-describedby="connect-detail">
             <div class="bt-sourcerow">
                 <Icon Name="Monitor" />
-                <div id="connect-name">Connect @_request.Name to your library?<small id="connect-detail">Check that the Windows app shows
-                    the code <strong class="bt-devicecode">@_request.Code</strong>. Only connect a PC you just asked to connect: it will
+                <div id="connect-name">Connect @_request.Name to your library?<small id="connect-detail">Check that the app on your computer shows
+                    the code <strong class="bt-devicecode">@_request.Code</strong>. Only connect a computer you just asked to connect: it will
                     read and change your library as you can. You can disconnect it in Settings at any time.</small></div>
             </div>
             @if (_problem is not null)
@@ -55,7 +55,7 @@
         _loading = false;
     }
 
-    async Task Approve() => await AnswerAsync(() => AccountApi.ApproveDeviceAsync(_request!.Code), $"{_request!.Name} is connected. You can go back to the Windows app.");
+    async Task Approve() => await AnswerAsync(() => AccountApi.ApproveDeviceAsync(_request!.Code), $"{_request!.Name} is connected. You can go back to the app on your computer.");
 
     async Task Decline() => await AnswerAsync(() => AccountApi.DeclineDeviceAsync(_request!.Code), $"{_request!.Name} wasn't connected.");
 
