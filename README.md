@@ -152,7 +152,8 @@ after another, up to three loops of ambience under it with their own volumes, an
 top, with cross-fades between them. The keyboard's media keys and the system's media controls work it.
 [Music and ambience](docs/guide/reading.md#music-and-ambience)
 
-**Looks after your work.** Weekly backups, restore on a new PC, export to a spreadsheet, and the same work on every
+**Looks after your work.** Favorites and binders kept offline for the table, weekly backups, restore on a new PC,
+export to a spreadsheet, and the same work on every
 PC and Mac through your web library, which also passes on what one device already looked up or read in a book, so a
 new PC doesn't do it again. [OneDrive, drives and other PCs](docs/guide/onedrive-and-other-pcs.md)
 

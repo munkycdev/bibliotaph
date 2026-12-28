@@ -86,6 +86,10 @@ The rest of this guide is written for the Windows app, and holds for the Mac too
 - A file in iCloud Drive, or in a OneDrive, Dropbox or Google Drive folder, that is only in the cloud is downloaded
   to be read, and given back to the cloud afterwards, as Finder's **Remove Download** would, as Bibliotaph does with
   OneDrive's online-only files on Windows.
+- **Keep favorites and binders offline** is in **Settings > Web Library**, with **Download Now**: books you heart or
+  put in a binder that only your web library or connected storage has are downloaded and kept on the Mac (see
+  [OneDrive, drives and other PCs](onedrive-and-other-pcs.md#storage-without-its-app)). The Mac doesn't pin files in a
+  OneDrive folder the way Windows does.
 - Passwords you save for books, AI keys, storage sign-ins and the web library's key are kept in a file only your Mac
   account can read, in Bibliotaph's own folder, rather than in your keychain, which an app that isn't signed would
   have to ask you about each time it starts. They never go into your library, its backups or your web library.

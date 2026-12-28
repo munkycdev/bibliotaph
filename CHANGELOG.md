@@ -6,7 +6,7 @@
   now in the README, the guide and on the site's home, features and about pages, with how to build it from the source
   code (it has no signed download yet), its menus and shortcuts, and what it does its own way. The home and features
   pages also cover music and sound cues, search by meaning, the Summary page, Nornis, books looked up once for all your
-  devices, and storage connected straight from the Windows app.
+  devices, favorites and binders kept offline, and storage connected straight from the Windows app.
 - **The web's Connect page and Settings › Devices name Macs as well as PCs,** since a Mac connects to your web
   library the same way.
 - **New: a way to Bibliotaph's siblings.** On the web, a bar at the foot of every page except the readers leads to
