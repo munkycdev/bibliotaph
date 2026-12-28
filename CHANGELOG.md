@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fixed: your PCs and Macs sent their library to the web over and over, even overnight.** A device now sends its
+  work only when it changed, and the web library ignores a copy that says nothing new, so the other devices aren't
+  set merging again. This also covers devices still on an older version. A name combined into another term on one
+  device and turned down on another made the two keep overriding each other; it now settles as combined everywhere.
 - **New in the guide: [Bibliotaph on a Mac](docs/guide/mac.md).** The native Mac app, for Macs with Apple silicon, is
   now in the README, the guide and on the site's home, features and about pages, with how to build it from the source
   code (it has no signed download yet), its menus and shortcuts, and what it does its own way. The home and features

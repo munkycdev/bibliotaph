@@ -58,6 +58,15 @@ public sealed class SyncFiles(string path)
             );
             """;
         await command.ExecuteNonQueryAsync(ct);
+        await using var columns = db.CreateCommand();
+        columns.CommandText = "SELECT 1 FROM pragma_table_info('files') WHERE name = 'fingerprint'";
+        if (await columns.ExecuteScalarAsync(ct) is null)
+        {
+            // Files kept before fingerprints have none, so the next write of each is kept as a change.
+            await using var add = db.CreateCommand();
+            add.CommandText = "ALTER TABLE files ADD COLUMN fingerprint TEXT";
+            await add.ExecuteNonQueryAsync(ct);
+        }
     }
 
     public async Task<IReadOnlyList<StoredSyncFile>> ListAsync(CancellationToken ct = default)
@@ -80,19 +89,26 @@ public sealed class SyncFiles(string path)
         return await command.ExecuteScalarAsync(ct) as byte[];
     }
 
-    /// <summary>Keeps a device's file in place of the one before, with a new version.</summary>
-    public async Task WriteAsync(string device, string machine, byte[] content, CancellationToken ct = default)
+    /// <summary>
+    /// Keeps a device's file in place of the one before, with a new version, unless it says what the one before said
+    /// (<see cref="SyncFile.Fingerprint"/>): then the one before stays, version and all, so no device reads it again.
+    /// Says whether it was kept.
+    /// </summary>
+    public async Task<bool> WriteAsync(string device, SyncFileContent read, byte[] content, CancellationToken ct = default)
     {
         await using var db = await OpenAsync(ct);
         await using var command = db.CreateCommand();
         command.CommandText = """
-            INSERT INTO files (device, machine, version, content) VALUES ($device, $machine, 1, $content)
-            ON CONFLICT (device) DO UPDATE SET machine = excluded.machine, version = files.version + 1, content = excluded.content
+            INSERT INTO files (device, machine, version, content, fingerprint) VALUES ($device, $machine, 1, $content, $fingerprint)
+            ON CONFLICT (device) DO UPDATE SET machine = excluded.machine, version = files.version + 1, content = excluded.content,
+                fingerprint = excluded.fingerprint
+            WHERE files.fingerprint IS NOT excluded.fingerprint
             """;
         command.Parameters.AddWithValue("$device", device);
-        command.Parameters.AddWithValue("$machine", machine);
+        command.Parameters.AddWithValue("$machine", read.Machine);
         command.Parameters.AddWithValue("$content", content);
-        await command.ExecuteNonQueryAsync(ct);
+        command.Parameters.AddWithValue("$fingerprint", SyncFile.Fingerprint(read.Machine, read.Records));
+        return await command.ExecuteNonQueryAsync(ct) > 0;
     }
 
     public async Task DeleteAsync(string device, CancellationToken ct = default)
@@ -291,7 +307,9 @@ public sealed class ServerSyncChannel(SyncFiles files, ILogger<ServerSyncChannel
     {
         using var buffer = new MemoryStream();
         await write(buffer, ct);
-        await files.WriteAsync(SyncFiles.WebDevice, SyncFiles.WebMachine, buffer.ToArray(), ct);
+        buffer.Position = 0;
+        var read = await SyncFile.ReadAsync(buffer, ct);
+        await files.WriteAsync(SyncFiles.WebDevice, read with { Machine = SyncFiles.WebMachine }, buffer.ToArray(), ct);
         return null;
     }
 

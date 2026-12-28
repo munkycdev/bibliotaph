@@ -18,11 +18,12 @@ public sealed partial class LibrarySync
         public bool Dirty { get; set; }
     }
 
-    /// <summary>The channels this device's file is behind in: changes not written there yet.</summary>
-    readonly HashSet<ISyncChannel> _channelsBehind = [];
-
-    /// <summary>The channels this PC's file has been written to since Bibliotaph started, which the first pass writes to whatever changed.</summary>
-    readonly HashSet<ISyncChannel> _channelsWritten = [];
+    /// <summary>
+    /// What this device's file said when it was last written to each channel since Bibliotaph started (<see
+    /// cref="SyncFile.Fingerprint"/>). A channel not here yet is written to whatever changed, so a file lost there comes
+    /// back; after that, only when what the file would say changed.
+    /// </summary>
+    readonly Dictionary<ISyncChannel, string> _channelsWritten = [];
 
     DateTime Now => _clock.GetUtcNow().UtcDateTime;
 
@@ -39,6 +40,8 @@ public sealed partial class LibrarySync
     /// </summary>
     async Task<SyncPass> PassAsync(bool merge, CancellationToken ct)
     {
+        // A channel turned off (a PC disconnected) may not have this device's file when it is on again.
+        foreach (var off in _channels.Where(c => !c.IsOn)) _channelsWritten.Remove(off);
         var channels = _channels.Where(c => c.IsOn).ToList();
         if (channels.Count == 0) return new SyncPass([], false, false);
         var machineId = await MachineIdAsync(ct);
@@ -104,21 +107,21 @@ public sealed partial class LibrarySync
         foreach (var key in removed.Where(state.ContainsKey).ToList()) removed.Remove(key);
         var dirty = state.Values.Where(k => k.Dirty).Select(k => (k.Record, k.Pending)).ToList();
         await _store.SaveStateAsync(dirty, removed, ct);
-        if (dirty.Count > 0 || removed.Count > 0) _channelsBehind.UnionWith(_channels);
 
+        // Only what this device has or did goes in its file: records merged in and still pending, or a merge that
+        // changed nothing here, leave it as it was, and sending it again would only have every device merge again.
         var wrote = false;
-
-        foreach (var channel in channels.Where(c => _channelsBehind.Contains(c) || !_channelsWritten.Contains(c)))
+        var records = Own(state.Values).ToList();
+        var fingerprint = SyncFile.Fingerprint(MachineName, records);
+        foreach (var channel in channels.Where(c => _channelsWritten.GetValueOrDefault(c) != fingerprint))
         {
-            var records = Own(state.Values).ToList();
             if (await channel.WriteOwnAsync((stream, token) =>
                 SyncFile.WriteAsync(stream, MachineName, machineId, BackupService.AppVersion, Now, records, token), ct) is { } failed)
             {
                 problem ??= failed;
                 continue;
             }
-            _channelsBehind.Remove(channel);
-            _channelsWritten.Add(channel);
+            _channelsWritten[channel] = fingerprint;
             wrote = true;
         }
 

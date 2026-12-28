@@ -57,7 +57,8 @@ public static class SyncApi
             }
             var userId = principal.UserId()!;
             var files = await libraries.SyncFilesAsync(userId, ct);
-            await files.WriteAsync(principal.DeviceId()!, content.Machine, buffer.ToArray(), ct);
+            // The same work sent again changes nothing here, and merging it would only start the other devices merging too.
+            if (!await files.WriteAsync(principal.DeviceId()!, content, buffer.ToArray(), ct)) return Results.NoContent();
             // Merged now rather than when the web library is next opened, so the user's other devices see it soon.
             await using var lease = await libraries.OpenAsync(userId, ct);
             lease.Library.Get<ServerSyncChannel>().Received();

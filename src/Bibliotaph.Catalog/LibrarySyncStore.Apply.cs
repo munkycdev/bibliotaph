@@ -724,7 +724,8 @@ public sealed partial class LibrarySyncStore
     /// another term is filed the same way; turned down, it and its values are turned down. A term turned down there
     /// that never got here is kept as turned down, so the AI proposing it here asks nothing. A term in use here is
     /// never turned down by sync. One combined into another there is combined the same way here, when both are here; a
-    /// term that never got here isn't made just to be combined.
+    /// term that never got here isn't made just to be combined. One combined or turned down here takes the other
+    /// device's decision (<see cref="RedecideAsync"/>).
     /// </summary>
     async Task<bool?> UpsertTermAsync(string key, IReadOnlyDictionary<string, string> wanted, CancellationToken ct)
     {
@@ -736,12 +737,16 @@ public sealed partial class LibrarySyncStore
             if (await PendingTermAsync(vocabulary, termKey, ct) is { } waiting && await ActiveTermAsync(vocabulary, into, ct))
             {
                 await vocabularies.MapPendingAsync(waiting, into, ct);
+                // Filed under it, as combined: shown as combined, as the other device has it, not as turned down.
+                await RedecideAsync(vocabulary, termKey, ReadOrDefault<string>(wanted, SyncFields.Label), into, ct);
                 return true;
             }
+            if (await RedecideAsync(vocabulary, termKey, ReadOrDefault<string>(wanted, SyncFields.Label), into, ct) is { } redecided) return redecided;
             return await vocabularies.MergeByKeyAsync(vocabulary, into, termKey, ct);
         }
         var label = Read<string>(wanted, SyncFields.Label);
-        if (ReadOrDefault<bool>(wanted, SyncFields.Rejected)) return await RejectTermAsync(vocabulary, termKey, label, ct);
+        if (ReadOrDefault<bool>(wanted, SyncFields.Rejected))
+            return await RedecideAsync(vocabulary, termKey, label, null, ct) ?? await RejectTermAsync(vocabulary, termKey, label, ct);
 
         await using var db = await contexts.CreateDbContextAsync(ct);
         var term = await db.VocabularyTerms.Include(t => t.Aliases).SingleOrDefaultAsync(t => t.Vocabulary == vocabulary && t.Key == termKey, ct);
@@ -795,6 +800,24 @@ public sealed partial class LibrarySyncStore
             changed = true;
         }
         return changed;
+    }
+
+    /// <summary>
+    /// A term already decided here, combined or turned down, that another device decided the other way, or combined
+    /// into another term: decided as the record says, combined into <paramref name="into"/> or, without it, turned
+    /// down. A record that says both is combined, so the devices settle the same way. Such a term holds no values, so
+    /// only the decision changes. Left as it was, each device's catalog would show its own decision as a new change on
+    /// every pass, and their files would never stop changing. Null for a term that isn't decided here.
+    /// </summary>
+    async Task<bool?> RedecideAsync(string vocabulary, string termKey, string? label, string? into, CancellationToken ct)
+    {
+        await using var db = await contexts.CreateDbContextAsync(ct);
+        var term = await db.VocabularyTerms.SingleOrDefaultAsync(t => t.Vocabulary == vocabulary && t.Key == termKey, ct);
+        if (term is null || term.State is not (TermState.Merged or TermState.Rejected)) return null;
+        term.State = into is null ? TermState.Rejected : TermState.Merged;
+        term.MergedIntoKey = into;
+        if (label is not null) term.Label = label;
+        return await SaveAsync(db, ct);
     }
 
     /// <summary>A term turned down on another PC: turned down here if it waits here, kept as turned down if it was never here.</summary>
