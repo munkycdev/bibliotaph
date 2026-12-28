@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Mac app says which build it is.** Each build numbers itself from the code it was built from, so **About
+  Bibliotaph** shows a version such as 1.7.1394 (the same number a Windows release of that code has, going up with
+  every pull) and the commit, with "local changes" when the folder had changes of your own.
 ## 1.7 · 28 November 2026
 
 New in 1.7.1510 (27 December 2026):

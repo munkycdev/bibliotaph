@@ -35,6 +35,12 @@ like any other app.
 To get a newer version, go back to the same folder, then run `git pull` and the `dotnet build` line again. A Mac app you
 build yourself doesn't update itself, and **Restart to Update** never appears in it.
 
+Each build numbers itself from the code it was built from: **Bibliotaph › About Bibliotaph** shows, for example,
+**Version 1.7.1394 (3335126)**. The last number counts the changes up to that build, so it goes up with every pull,
+and it is the same number a Windows release built from the same code has. In brackets is the commit, which you can
+match with the latest one on GitHub; **local changes** after it means the folder had changes of your own when you
+built it. **Help › Copy Details for a Bug Report** copies the same version.
+
 A Mac build you make yourself can connect **WebDAV** storage, such as Nextcloud, in **Settings > Library**. Connecting
 OneDrive, Dropbox or Google Drive from inside Bibliotaph needs an app registration of your own with each of them (see
 [CONTRIBUTING.md](../../CONTRIBUTING.md#build-the-mac-app)). You rarely need it: the folders those services' own Mac

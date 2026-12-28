@@ -307,11 +307,15 @@ static class AboutPanel
         var centred = new NSMutableParagraphStyle { Alignment = NSTextAlignment.Center };
         text.AddAttribute(NSStringAttributeKey.ParagraphStyle, centred, new NSRange(0, text.Length));
 
+        // "Version 1.7.1394 (3335126)": the panel puts Version in brackets after ApplicationVersion.
+        var info = AboutInfo.ForThisApp();
         var options = new NSMutableDictionary
         {
             [new NSString("Credits")] = text,
             [new NSString("Copyright")] = new NSString(AboutInfo.Copyright),
+            [new NSString("ApplicationVersion")] = new NSString(info.Version),
         };
+        if (info.BuildText is { } build) options[new NSString("Version")] = new NSString(build);
         NSApplication.SharedApplication.OrderFrontStandardAboutPanelWithOptions(options);
     }
 
