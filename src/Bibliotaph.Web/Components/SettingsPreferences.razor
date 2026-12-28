@@ -1,12 +1,14 @@
-@* Settings › Preferences: how Bibliotaph looks, where it opens, and what waits for review. Light
-   or dark is kept in this browser, as the Windows app keeps it on each PC, and the top bar's button changes the same
-   setting; the other two belong to the library. Changing what waits for review counts every book's cards again, which
+@* Settings › Preferences: how Bibliotaph looks, where it opens, how long sounds cross-fade, and what waits for review.
+   Light or dark and the cross-fade are kept in this browser, as the Windows app keeps them on each PC, and the top
+   bar's button changes the same light or dark setting; the other two belong to the library. Changing what waits for review counts every book's cards again, which
    the sidebar's count then shows. *@
 @implements IDisposable
 @inject Theme Theme
 @inject SettingsClient SettingsApi
 @inject LibraryActivity Activity
 @inject TourGuide Tour
+@inject Player Player
+@using Bibliotaph.Core
 
 <section class="bt-section" aria-labelledby="preferences-heading">
     <h2 id="preferences-heading">Preferences</h2>
@@ -27,6 +29,20 @@
             <div class="bt-segments" role="group" aria-label="Start on">
                 <button class="@(library ? "" : "on")" aria-pressed="@(!library)" @onclick="() => StartOnAsync(false)">Home</button>
                 <button class="@(library ? "on" : "")" aria-pressed="@library" @onclick="() => StartOnAsync(true)">Library</button>
+            </div>
+        }
+    </div>
+    <div class="bt-settingrow">
+        <div>Cross-fade<small>How long one sound takes to give way to the next when you change the music or a section's sound. An album still plays straight from track to track. It's kept in this browser.</small></div>
+        @if (_crossFade is { } crossFade)
+        {
+            <div class="bt-segments" role="group" aria-label="Cross-fade">
+                @foreach (var seconds in SoundMix.CrossFadeChoices)
+                {
+                    var choice = seconds;
+                    <button class="@(crossFade == choice ? "on" : "")" aria-pressed="@(crossFade == choice)" aria-label="@(choice == 0 ? "No cross-fade" : choice == 1 ? "1 second" : $"{choice} seconds")"
+                            @onclick="() => CrossFadeAsync(choice)">@(choice == 0 ? "Off" : $"{choice} s")</button>
+                }
             </div>
         }
     </div>
@@ -63,6 +79,7 @@
     string _mode = "system";
     bool? _startOnLibrary;
     bool? _all;
+    int? _crossFade;
     bool _counting;
     string? _note;
     string? _problem;
@@ -71,6 +88,8 @@
     {
         Theme.Changed += OnThemeChanged;
         _mode = await Theme.CurrentAsync();
+        await Player.ReadyAsync();
+        _crossFade = Player.CrossFadeSeconds;
         var start = SettingsApi.StartPageAsync();
         var review = SettingsApi.ReviewModeAsync();
         _startOnLibrary = (await start).Library;
@@ -81,6 +100,12 @@
     {
         _mode = mode;
         StateHasChanged();
+    }
+
+    async Task CrossFadeAsync(int seconds)
+    {
+        _crossFade = seconds;
+        await Player.SetCrossFadeAsync(seconds);
     }
 
     async Task StartOnAsync(bool library)

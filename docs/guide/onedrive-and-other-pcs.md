@@ -143,9 +143,9 @@ for a spreadsheet. **Export JSON…** saves everything in the catalogue, for oth
 ## More than one PC
 
 To use your library on two Windows PCs, say a desktop and a laptop, connect each of them to your
-[web library](web.md) in **Settings > Devices**: **Connect…** opens bibliotaph.online in your browser, where you sign
+[web library](web.md) in **Settings > Devices**: **Connect…** opens bibliotaph.munkyc.dev in your browser, where you sign
 in, check the code the app shows and approve the PC. The section then says whose library it's connected to and when it
-last merged, such as "Last merged from bibliotaph.online at 09:14.", and **Disconnect** ends it.
+last merged, such as "Last merged from bibliotaph.munkyc.dev at 09:14.", and **Disconnect** ends it.
 
 What travels: your corrections, hearts, notes, collections, saved searches, binders (with any pages online in them),
 pins, vocabulary, your own tags with the words they're found by, books you own elsewhere (imported ones too) and your
@@ -178,7 +178,10 @@ your folders on each PC. Books are matched by their content, so the same file in
 the same book.
 
 What the AI found in a book is shared with your web library and your other connected PCs as well, so the same book is
-read by the AI once, wherever that happens first, and so is the text read from scanned pages. See
+read by the AI once, wherever that happens first, and so are the text read from scanned pages, the adventures inside a
+book, what each book was found as online, and the reading of your pages for meaning. A new PC you connect takes all of
+that rather than doing it again: it doesn't look up books your other devices already looked up, and only **Look every
+book up again** in **Settings > Processing** asks the online libraries afresh. See
 [Connecting a Windows PC](web.md#connecting-a-windows-pc).
 
 Bibliotaph used to sync two PCs through a folder you picked, such as one in OneDrive. That's gone: the web library

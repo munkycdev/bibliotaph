@@ -2,7 +2,7 @@
 
 [Bibliotaph](../../README.md) › [Guide](../../README.md#the-guide) › Bibliotaph on the web
 
-[bibliotaph.online](https://bibliotaph.online) is Bibliotaph in the browser, for game masters whose books live in
+[bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev) is Bibliotaph in the browser, for game masters whose books live in
 cloud storage. It looks and works like the Windows app: connect your OneDrive, Dropbox, Google Drive or a WebDAV
 server such as Nextcloud, add folders from it, and search, read, catalogue and organise your books there, with
 binders, online libraries, AI and Needs review as on Windows. Your books stay in your storage. Connect the Windows app
@@ -45,7 +45,7 @@ folders from it), **Online libraries** and **Devices** (your Windows PCs and the
 **CATALOGUING** holds **Processing**, **AI** and **Vocabulary**; **YOU** holds **Preferences** (light or dark, where
 Bibliotaph opens and what waits for review), **Passwords**, **Backup** and **Account**; and **ADMIN**, for those who can
 invite, holds **Members** (invitations and accounts). Each page is headed as its entry is. The address names the section, such as
-bibliotaph.online/settings#library, so Back returns to the last one; an older link to a section since folded into
+bibliotaph.munkyc.dev/settings#library, so Back returns to the last one; an older link to a section since folded into
 another, such as #storage, opens the one it's in now.
 **About Bibliotaph**, under the list, shows the version (the build number and commit the site is running, as the footer does), the licence and links to the source code, problem reports,
 the privacy policy, the terms and the change log. **Keyboard shortcuts**, under it, lists every key that works on the web, by where it works; Ctrl+/
@@ -57,7 +57,7 @@ stays at the top and the same button, now under **Settings**, unfolds it; the br
 
 ## Signing in and out
 
-Sign in at [bibliotaph.online](https://bibliotaph.online) with **Continue** and the same account each time. You stay
+Sign in at [bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev) with **Continue** and the same account each time. You stay
 signed in on that browser for two weeks after you last used it. **Settings** › **Sign out** ends it, and signs you out
 of the sign-in page too, so the next person on that browser has to sign in themselves.
 
@@ -98,7 +98,7 @@ read your files and keep access while you're away; Bibliotaph asks for nothing t
 delete any of them. Each account in the list says what it was allowed, such as "Allowed to read your files and keep
 access while you're signed out"; point at that line to see the same in the provider's own words. A Dropbox that's part of a team shows
 the team's folders as well as your own. Google may warn that it hasn't verified Bibliotaph yet: choose **Advanced**,
-then go on to bibliotaph.online.
+then go on to bibliotaph.munkyc.dev.
 
 **Connect WebDAV** is for Nextcloud, ownCloud, a NAS or any other WebDAV server on the internet. It has no sign-in page
 of its own, so type the address of the folder your books are in (or one above it), your user name and a password, and
@@ -285,7 +285,7 @@ you already have, as in the Windows app: **Check a folder…** or **Check a ZIP�
 picture, those in the folder's ZIPs included, is marked as new, already owned, another copy, maybe a new version, or
 owned elsewhere, grouped so the new ones come first, with **Open the book** for a match. **Stop** stops it, and **Copy
 list** copies the results to paste somewhere else. Your browser reads the files itself: only each file's SHA-256 hash
-and, for a PDF that isn't the very same file, its title and fingerprints of its pages' text go to bibliotaph.online,
+and, for a PDF that isn't the very same file, its title and fingerprints of its pages' text go to bibliotaph.munkyc.dev,
 never the files. Nothing is copied, moved or added.
 
 ### Collections
@@ -395,7 +395,7 @@ them listing the page notes on the item's pages (all of the book's for a whole b
   pencil (**Edit binder**) opens the binder's list for sections, order and the rest.
 - **At hand** lists the binders kept at hand with their pages, those for this binder's game systems
   first. Pick a page and it opens in a window of its own, so the binder and page you're on stay put; a page on an
-  online library opens in a tab. Your browser may ask once to allow pop-ups for bibliotaph.online.
+  online library opens in a tab. Your browser may ask once to allow pop-ups for bibliotaph.munkyc.dev.
 - **Pop out** moves the binder into its own window, for a second screen. **Return to main window** brings it back at
   the same item and page.
 
@@ -657,7 +657,7 @@ far it has got.
 
 The Windows app can connect to your web library, the way a TV signs in to a streaming service:
 
-1. In the Windows app, open **Settings > Devices** and click **Connect…**. Your browser opens bibliotaph.online's
+1. In the Windows app, open **Settings > Devices** and click **Connect…**. Your browser opens bibliotaph.munkyc.dev's
    **Connect a PC** page, and the app shows a code such as K7XQ-M2PD.
 2. Sign in if asked, check the page shows the same code, and click **Connect**. Only connect a PC you just asked to
    connect. **Don't connect** turns it away.
@@ -668,11 +668,11 @@ corrections, hearts, notes, collections, saved searches, binders, pins, vocabula
 answers in Needs review. A change in the app reaches the web a few seconds after you make it, and one on the web
 reaches the app within a minute or so; where both changed the same thing, the newer change wins. Settings stay on each
 side, and so do the PC's own library folders. The app keeps working offline and catches up when it's back, and its
-**Settings > Devices** says when it last merged. While it can't reach bibliotaph.online, the status at the bottom of
+**Settings > Devices** says when it last merged. While it can't reach bibliotaph.munkyc.dev, the status at the bottom of
 its sidebar says so on a line of its own, and books wait to be looked up until it can.
 
 Your web library's books show in the app too. Each of its library folders is a library folder in the app's
-**Settings > Library**, with a cloud icon and where it is, such as **bibliotaph.online › OneDrive · Dana › RPG**, and its
+**Settings > Library**, with a cloud icon and where it is, such as **bibliotaph.munkyc.dev › OneDrive · Dana › RPG**, and its
 books join your library within a minute or so of connecting. Nothing is downloaded for that: the app takes what the
 web library already read from each book (its pages, contents, text and cover), so you can search them straight away,
 and the PC's AI reads them as it reads the PC's own books, unless you keep that folder from AI in **Settings > AI**. A
@@ -692,10 +692,10 @@ offline, and disconnecting deletes them too; the ones kept offline stay for when
 favorites' and binders' books offline for you too, as **Keep favorites and binders offline** in its **Settings > Devices**
 says (see [Using OneDrive and more than one PC](onedrive-and-other-pcs.md)).
 
-A connected PC looks its books up through bibliotaph.online, which
+A connected PC looks its books up through bibliotaph.munkyc.dev, which
 asks RPGGeek, AdventureLookup, Open Library and Google Books, so the PC's own books are found in all four, as the web
 library's are; it sends the ISBNs, and the book's title for RPGGeek and AdventureLookup, which also looks up the books
-that print no ISBN by their title. The books it looked up before it connected are asked again. Disconnected, it asks Open Library
+that print no ISBN by their title. The books it looked up before it connected are asked again, unless another of your devices has already asked every catalogue about them. Disconnected, it asks Open Library
 and AdventureLookup itself, and RPGGeek and Google Books with your own token or key, if you saved them in
 **Settings > Online libraries** (see [Cataloguing](cataloging.md#your-own-rpggeek-token-and-google-books-key)). See [Cataloguing](cataloging.md#where-suggestions-come-from).
 
@@ -711,6 +711,23 @@ Scanned pages are shared the same way. Reading a scanned book's pages (OCR) is s
 asks whether another of your devices already has, and takes that text, with each word's place on the page so selecting
 text still works. A book the PC read is ready to search in the web library without being read again there, and the
 other way round. **Reprocess with OCR on every page** still reads the pages again on the device where you ask for it.
+
+Online lookups are shared too. Looking a whole library up takes hours at RPGGeek's pace, so a book one of your devices
+has looked up isn't looked up again on another: the other device takes what was found, the record or that nothing was,
+as long as it was asked of every online library this device would ask, for the same ISBNs, product codes and titles.
+A book whose title has changed since is looked up again by its new title. Only **Look every book up again**, or
+**Only the N not found**, in **Settings > Processing** asks the online libraries afresh on the device where you click
+it, and what it finds then goes to your other devices.
+
+The adventures inside a book are shared the same way: one the AI read on its own pages on one device isn't sent to the
+AI again on another. So is the reading of your library for meaning: before a device sends a book's pages to its
+embedding model, it takes the pages another device read with the same model, and sends only those whose text differs.
+
+What a device looked up, read or embedded before this was shared goes to your other devices the first time it
+connects after updating.
+
+A PC you've just connected waits a few seconds, up to half a minute, for what your other devices worked out before it
+looks anything up or sends anything to the AI, so the order it does things in doesn't matter.
 
 The request lasts 10 minutes; after that, click **Connect…** again. **Settings › Devices** on the web lists each
 connected PC with when it was connected and last used, and **×** disconnects one: its key stops working straight
@@ -797,12 +814,15 @@ for a spreadsheet, and **Export JSON** everything in your catalogue, for other p
 - **Light or dark** chooses **Use system**, which follows your device, **Light** or **Dark**, as in the Windows app. The
   button at the top right cycles through the same three. The browser remembers your choice, so another browser or
   computer keeps its own.
-- **Start on** chooses whether bibliotaph.online opens on **Home** or the **Library**.
+- **Start on** chooses whether bibliotaph.munkyc.dev opens on **Home** or the **Library**.
+- **Cross-fade** sets how long one sound takes to give way to the next when you change the music: **Off**, 1, 3, 5 or
+  10 seconds. This browser remembers it, as it does light or dark. See
+  [Music and ambience](reading.md#cross-fade).
 - **What waits for review** chooses **When unsure** or **All suggestions**, as described under Needs review.
 
 ## Installing it as an app
 
-bibliotaph.online can be installed like an app, with its own icon and a window without the browser's address bar,
+bibliotaph.munkyc.dev can be installed like an app, with its own icon and a window without the browser's address bar,
 which suits a tablet at the table. In Chrome or Edge on a PC, choose **Install** at the right of the address bar; on
 Android, **Add to home screen** in the browser's menu; on an iPad or iPhone, **Share** › **Add to Home Screen** in
 Safari. It is the same site, signed in the same way, so nothing else changes.
@@ -810,22 +830,24 @@ Safari. It is the same site, signed in the same way, so nothing else changes.
 ## Privacy
 
 Your books stay in your own storage. Bibliotaph keeps your account, your storage connections (encrypted), an index of your
-library and the work you do in it. The [privacy policy](https://bibliotaph.online/privacy) says exactly what's kept,
+library and the work you do in it. The [privacy policy](https://bibliotaph.munkyc.dev/privacy) says exactly what's kept,
 where, and how to have it deleted.
 
 ## The site
 
-[bibliotaph.online](https://bibliotaph.online) shows what Bibliotaph is, signed in or not: what it does, with the app's
+[bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev) shows what Bibliotaph is, signed in or not: what it does, with the app's
 screenshot and small examples of search, the catalogue, binders and online libraries; the Windows app and the web side by
-side; and answers to common questions. At the top are [About](https://bibliotaph.online/about),
-[Features](https://bibliotaph.online/features), the [Guide](https://bibliotaph.online/guide), which is this user guide
-with a page for each chapter, the [Change log](https://bibliotaph.online/changelog) and **Sign in**, and **Get the
+side; and answers to common questions. At the top are [About](https://bibliotaph.munkyc.dev/about),
+[Features](https://bibliotaph.munkyc.dev/features), the [Guide](https://bibliotaph.munkyc.dev/guide), which is this user guide
+with a page for each chapter, the [Change log](https://bibliotaph.munkyc.dev/changelog) and **Sign in**, and **Get the
 Windows app** downloads the latest release. Its footer links the same pages and the rest of the site:
-[Contact us](https://bibliotaph.online/contact),
-[Terms](https://bibliotaph.online/terms), [Privacy](https://bibliotaph.online/privacy) and
-[Licences](https://bibliotaph.online/licences), which has Bibliotaph's licence and every component's. Signed in, the site's
-pages offer **Open your library** in place of **Sign in**, which goes to your Home at bibliotaph.online/home, and
+[Contact us](https://bibliotaph.munkyc.dev/contact),
+[Terms](https://bibliotaph.munkyc.dev/terms), [Privacy](https://bibliotaph.munkyc.dev/privacy) and
+[Licences](https://bibliotaph.munkyc.dev/licences), which has Bibliotaph's licence and every component's. Signed in, the site's
+pages offer **Open your library** in place of **Sign in**, which goes to your Home at bibliotaph.munkyc.dev/home, and
 **b. Bibliotaph** at the top of the app's sidebar comes back to this page.
 
 The same links are under every page of the app too, except the readers, with the version that's running and a tagline,
-a different one each time the page loads. They open in a new tab, so whatever you had open stays as it was.
+a different one each time the page loads. They open in a new tab, so whatever you had open stays as it was. The dark bar
+below them, **this app has siblings**, opens [munkyc.dev](https://munkyc.dev), the home of Bibliotaph's maker and their
+other apps.

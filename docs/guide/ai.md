@@ -67,7 +67,9 @@ Bibliotaph never switches to a cloud service by itself.
 threw away and why. **Delete model** frees the space.
 
 The built-in AI uses your graphics card when it can and falls back to the processor, which is much slower. It only
-runs while it has books to read.
+runs while it has work to do: the model loads when there is a book to read or a question to answer, and lets the
+memory go half a minute after the last book is read, or five minutes after your last question, so a follow-up
+doesn't wait for it to load again. Pausing AI, switching it off or closing Bibliotaph lets it go at once.
 
 Under **Ask this book**, **Download the embedding model** (nomic-embed-text, about 150 MB) lets **Ask this book** and
 [questions to your library](searching.md#ask-your-library-a-question) find pages by what they mean as well as by their
@@ -147,6 +149,10 @@ Bibliotaph. Books in folders kept from AI are left out.
 Before the pages, it reads each book's title, details, tags, notes and what the AI found in its chapters, which takes
 minutes rather than hours, so `about:` can rank books straight away. That part runs whenever an embedding model is set,
 and a book whose details change is read again.
+
+With your PC connected to your [web library](web.md#connecting-a-windows-pc), a book another of your devices has read
+for meaning with the same embedding model isn't read again: its pages are taken from there, and only a page whose text
+is different on this device is sent to the model.
 
 **Settings > AI > Read the whole library for meaning** shows how many pages are read so far. Untick **Read the library
 for meaning in the background** to stop it; questions to your library and `about:` then find the remaining pages by

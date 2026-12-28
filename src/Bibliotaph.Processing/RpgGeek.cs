@@ -70,7 +70,7 @@ public sealed class RpgGeekCatalogue(HttpClient http, string token, TimeProvider
         client.Timeout = TimeSpan.FromSeconds(30);
         var version = typeof(RpgGeekCatalogue).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Bibliotaph", version));
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://bibliotaph.online)"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://bibliotaph.munkyc.dev)"));
         return client;
     }
 

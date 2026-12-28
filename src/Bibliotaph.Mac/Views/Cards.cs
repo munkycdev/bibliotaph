@@ -78,6 +78,8 @@ sealed class ShelfCard : NSView
 
     public override void MouseUp(NSEvent theEvent)
     {
+        // A Control-click opens the card's menu, if it has one, and not the card as well.
+        if (theEvent.ModifierFlags.HasFlag(NSEventModifierMask.ControlKeyMask)) return;
         if (Bounds.Contains(ConvertPointFromView(theEvent.LocationInWindow, null))) _open();
     }
 

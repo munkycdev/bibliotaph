@@ -152,7 +152,7 @@
                       CommandParameter="{Binding}" />
               <Grid DockPanel.Dock="Left" Margin="0,0,10,0" VerticalAlignment="Top">
                 <c:LucideIcon Data="{StaticResource Icon.Folder}" Visibility="{Binding IsWeb, Converter={StaticResource Bt.CollapsedWhenTrue}}" />
-                <!-- A folder in the web library, read through bibliotaph.online. -->
+                <!-- A folder in the web library, read through bibliotaph.munkyc.dev. -->
                 <c:LucideIcon Data="{StaticResource Icon.Cloud}" Visibility="{Binding IsWeb, Converter={StaticResource Bt.VisibleWhenTrue}}" />
               </Grid>
               <StackPanel>

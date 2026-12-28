@@ -40,6 +40,8 @@ public partial class LibraryView
         AddBookCommand(BookCommands.OpenOnline, m => m.OpenOnlineCommand);
         AddBookCommand(BookCommands.Details, m => m.OpenDetailsCommand);
         AddBookCommand(BookCommands.Ask, m => m.AskBookCommand);
+        AddBookCommand(BookCommands.LoopAsAmbience, m => m.LoopAsAmbienceCommand);
+        AddBookCommand(BookCommands.PlayOnce, m => m.PlayOnceCommand);
         AddBookCommand(BookCommands.ToggleFavorite, m => m.ToggleFavoriteCommand);
         AddBookCommand(BookCommands.TogglePin, m => m.TogglePinBookCommand);
         AddBookCommand(BookCommands.OpenElsewhere, m => m.OpenElsewhereCommand);

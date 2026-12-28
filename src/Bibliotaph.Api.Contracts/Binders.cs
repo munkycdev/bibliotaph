@@ -1,7 +1,14 @@
 namespace Bibliotaph.Api.Contracts;
 
 /// <summary>A binder's card, on the Binders page and Home: its title, date (or "At hand · …"), item count and the covers of its first two books.</summary>
-public sealed record BinderCard(long Id, string Title, string Date, string Count, IReadOnlyList<BookCard> Covers);
+public sealed record BinderCard(long Id, string Title, string Date, string Count, IReadOnlyList<BookCard> Covers)
+{
+    /// <summary>What Delete binder… asks, "Delete The midnight bell?".</summary>
+    public string DeleteHeading { get; init; } = "";
+
+    /// <summary>What deleting it takes with it, and that its books and files stay.</summary>
+    public string DeleteMessage { get; init; } = "";
+}
 
 /// <summary>
 /// The Binders page's groups, each by title: upcoming, kept at hand, without a date, and earlier ones, with the words
@@ -22,6 +29,12 @@ public sealed record BinderPage(long Id, string Title, string Eyebrow, string Co
 {
     /// <summary>Some other binder is kept at hand, so its reader shows At hand.</summary>
     public bool HasAtHand { get; init; }
+
+    /// <summary>What Delete binder asks, "Delete The midnight bell?".</summary>
+    public string DeleteHeading { get; init; } = "";
+
+    /// <summary>What deleting it takes with it, and that its books and files stay.</summary>
+    public string DeleteMessage { get; init; } = "";
 }
 
 /// <summary>At hand, in a binder's reader: the other binders kept at hand, grouped by game system, each with its pages.</summary>
@@ -57,6 +70,21 @@ public sealed record BinderItem(long Id, string Number, string BookTitle, string
     public string? OnlineLink { get; init; }
 
     public string? OnlinePlace { get; init; }
+
+    /// <summary>
+    /// How a sound plays: "Music", "Ambience" or "OneShot". A track plays as chosen for it in this binder, else as its
+    /// type and length say; an album is always music. Null for an item that isn't a sound.
+    /// </summary>
+    public string? Sound { get; init; }
+
+    /// <summary>The role chosen for it in this binder; null while it goes by its track's type and length.</summary>
+    public string? PlayAs { get; init; }
+
+    /// <summary>A track, whose role can be chosen; an album's can't.</summary>
+    public bool CanChooseSound { get; init; }
+
+    /// <summary>How loud it plays in this binder, from 0 to 100.</summary>
+    public int Volume { get; init; } = 100;
 }
 
 public sealed record BinderMove(long SectionId, string Label);
@@ -65,6 +93,12 @@ public sealed record BinderMove(long SectionId, string Label);
 public sealed record BinderName(string Name);
 
 public sealed record BinderItemEdit(string? Label, string? Note);
+
+/// <summary>
+/// How a sound item plays in this binder: <see cref="PlayAs"/> is "Music", "Ambience" or "OneShot", or null to go by
+/// the track's type and length; <see cref="Volume"/> is from 0 to 100, or null for full.
+/// </summary>
+public sealed record BinderItemSound(string? PlayAs, int? Volume);
 
 /// <summary>
 /// Move up or down by <see cref="By"/>; to the end of <see cref="SectionId"/> (0 for before the first section), as

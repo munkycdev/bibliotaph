@@ -2362,11 +2362,29 @@ static partial class SmokeTest
         var elsewhere = Items(pack).First(i => i.Heading == "Docks ambush");
         await sessions.UpdateItemAsync(elsewhere.Id, "Harbour ambush", elsewhere.Note);
         await WaitUntilAsync(window, () => Items(pack).Any(i => i.Heading == "Harbour ambush"), () => "The open session didn't show a label changed elsewhere.");
+        var prompts = services.GetRequiredService<SmokeUserPrompts>();
+        var asked = prompts.Asked.Count;
         Click(Descendants<Button>(window).FirstOrDefault(b => b.Name == "DeleteSession"), "Delete");
         await WaitUntilAsync(window, () => shell.CurrentPage is SessionsViewModel { Actions.Undo.HasUndo: true, HasSessions: false }, () => "Delete didn't go to Sessions with an Undo.");
+        if (!prompts.Asked.Skip(asked).SequenceEqual([BinderText.DeleteHeading("The midnight bell")]))
+            throw new InvalidOperationException("Delete didn't ask before deleting the binder.");
         list = (SessionsViewModel)shell.CurrentPage!;
         Click(Descendants<Button>(window).FirstOrDefault(b => b.Name == "UndoSession" && b.IsVisible), "Undo");
         await WaitUntilAsync(window, () => list.Upcoming is [{ Title: "The midnight bell", CountLabel: "2 items" }], () => "Undo didn't bring the session back.");
+
+        // The card's own menu deletes it too, asking first, and stays on Binders with Undo.
+        var binderCard = list.Upcoming[0];
+        var cardMenu = Descendants<ContentPresenter>(window).FirstOrDefault(c => ReferenceEquals(c.Content, binderCard) && c.ContextMenu is not null)?.ContextMenu
+            ?? throw new InvalidOperationException("A binder's card had no menu.");
+        if (!cardMenu.Items.OfType<MenuItem>().Any(m => Equals(m.Header, "Delete binder…")))
+            throw new InvalidOperationException("A binder's card menu had no Delete binder….");
+        asked = prompts.Asked.Count;
+        await list.DeleteSessionCommand.ExecuteAsync(binderCard);
+        await WaitUntilAsync(window, () => shell.CurrentPage == list && list is { Actions.Undo.HasUndo: true, HasSessions: false },
+            () => "Delete binder… on a card didn't take it off Binders with an Undo.");
+        if (prompts.Asked.Count != asked + 1) throw new InvalidOperationException("Delete binder… on a card didn't ask first.");
+        Click(Descendants<Button>(window).FirstOrDefault(b => b.Name == "UndoSession" && b.IsVisible), "Undo");
+        await WaitUntilAsync(window, () => list.Upcoming is [{ Title: "The midnight bell", CountLabel: "2 items" }], () => "Undo didn't bring back the binder deleted from its card.");
         await AuditAsync(window, "Sessions with a session");
 
         // Leave the library as it was for the checks after this one.

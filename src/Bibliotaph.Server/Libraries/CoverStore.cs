@@ -43,7 +43,7 @@ public sealed class BlobCoverStore(BlobContainerClient container) : ICoverStore
     {
         var prefix = Prefix(userId);
         var names = new HashSet<string>(StringComparer.Ordinal);
-        await foreach (var blob in container.GetBlobsAsync(prefix: prefix, cancellationToken: ct)) names.Add(blob.Name[prefix.Length..]);
+        await foreach (var blob in container.GetBlobsAsync(new GetBlobsOptions { Prefix = prefix }, ct)) names.Add(blob.Name[prefix.Length..]);
         return names;
     }
 

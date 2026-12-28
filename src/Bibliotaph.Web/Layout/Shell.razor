@@ -36,6 +36,7 @@ else if (_loading)
 else if (_me is null)
 {
     <SignInCard Problem="@SignInProblem" />
+    @((MarkupString)Footer.MunkycBar)
 }
 else if (PoppedOut)
 {
@@ -181,6 +182,7 @@ else
                 <AskBar @ref="_askBar" Text="@_searchText" Close="CloseAsk" Search="SearchFromAsk" />
             }
             <main id="bt-main">@Body</main>
+            <PlayerBar />
             @* The site's footer under every page but the readers, which fill the window. Its pages open in a tab of their
                own, so whatever is open here stays as it is. *@
             <footer class="bt-appfoot">
@@ -193,6 +195,7 @@ else
                 </nav>
                 <span>Version @Footer.Version</span>
             </footer>
+            @((MarkupString)Footer.MunkycBar)
         </div>
     </div>
     <CollectionDialog />

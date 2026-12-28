@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Bibliotaph.Presentation.ViewModels;
 
 /// <summary>
-/// Settings > Devices: connects this PC to the user's library at bibliotaph.online, which keeps the user's work the
+/// Settings > Devices: connects this PC to the user's library at bibliotaph.munkyc.dev, which keeps the user's work the
 /// same on every PC connected to it and on the web. Connect opens the approval
 /// page in the browser and shows the code the page shows, then waits for the user's answer there; leaving the section
 /// stops waiting. Once connected, it says whose library and how library sync with it is going, and Disconnect

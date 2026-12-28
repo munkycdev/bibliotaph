@@ -524,7 +524,7 @@ internal static class EntryAttachments
             return removed with
             {
                 SessionItems = [.. items.Select(i => new SessionItemInfo(i.Id, i.PackId, i.SectionId, i.Position, entryId,
-                    i.PageRef is { } pages ? PageRefStore.ToRange(pages) : null, i.Label, i.Note, i.AddedUtc) { Link = i.Link })],
+                    i.PageRef is { } pages ? PageRefStore.ToRange(pages) : null, i.Label, i.Note, i.AddedUtc) { Link = i.Link, PlayAs = i.PlayAs, Volume = i.Volume })],
             };
         }
 
@@ -547,6 +547,8 @@ internal static class EntryAttachments
                     Link = item.Link,
                     Label = item.Label,
                     Note = item.Note,
+                    PlayAs = item.PlayAs,
+                    Volume = item.Volume,
                     AddedUtc = item.AddedUtc,
                 });
             }

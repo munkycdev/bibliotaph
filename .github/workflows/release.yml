@@ -41,12 +41,12 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
       NUGET_PACKAGES: ${{ github.workspace }}\.nuget\packages
       # Pinned to the exact SDK global.json names, so the cached SDK and every run match.
-      DOTNET_SDK: '11.0.100'
+      DOTNET_SDK: '11.0.101'
       DOTNET_INSTALL_DIR: D:\dotnet
 
     steps:
       # The whole history, to find main's last Windows run behind the tag and what changed since.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -111,7 +111,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: TestResults
@@ -148,16 +148,16 @@ jobs:
           Write-Host 'main has no open code scanning alerts.'
 
       # The whole history, so the version step can count the commits behind the tag.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       # Pinned to the exact SDK global.json names, so the cached SDK and every run match.
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '11.0.100'
+          dotnet-version: '11.0.101'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ env.NUGET_PACKAGES }}
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json') }}

@@ -187,6 +187,20 @@ public static class BindersApi
             return Results.NoContent();
         });
 
+        // How a sound plays in this binder, and how loud.
+        binders.MapPut("/items/{id:long}/sound", async (long id, BinderItemSound sound, ClaimsPrincipal principal, UserLibraries libraries, CancellationToken ct) =>
+        {
+            SoundRole? playAs = null;
+            if (sound.PlayAs is { } name)
+            {
+                if (!Enum.TryParse<SoundRole>(name, out var role) || !Enum.IsDefined(role)) return Results.BadRequest();
+                playAs = role;
+            }
+            await using var lease = await libraries.OpenAsync(principal.UserId()!, ct);
+            await lease.Library.Get<SessionsService>().UpdateItemSoundAsync(id, playAs, sound.Volume, ct);
+            return Results.NoContent();
+        });
+
         binders.MapPost("/items/{id:long}/move", async (long id, BinderItemMove move, ClaimsPrincipal principal, UserLibraries libraries, CancellationToken ct) =>
         {
             await using var lease = await libraries.OpenAsync(principal.UserId()!, ct);
@@ -309,7 +323,11 @@ public static class BindersApi
         var away = await library.Get<LibraryStore>().GetUnavailableAsync(ct);
         string System(string key) => systems.FirstOrDefault(s => s.Value == key)?.Label ?? key;
         return [.. packs.Select(p => new BinderCard(p.Id, p.Title, BinderText.CardDate(p, System), BinderText.CountLabel(p.ItemCount),
-            [.. p.FirstEntries.Where(entries.ContainsKey).Select(e => LibraryApi.ToCard(entries[e], away.GetValueOrDefault(e)))]))];
+            [.. p.FirstEntries.Where(entries.ContainsKey).Select(e => LibraryApi.ToCard(entries[e], away.GetValueOrDefault(e)))])
+        {
+            DeleteHeading = BinderText.DeleteHeading(p.Title),
+            DeleteMessage = BinderText.DeleteMessage(p.ItemCount),
+        })];
     }
 
     /// <summary>Home's Current binder: the binder worked on last that isn't kept at hand; null before there is one.</summary>
@@ -331,6 +349,8 @@ public static class BindersApi
             pack.Notes ?? "", [.. rows.Select(Line)], await SystemsAsync(library, ct), BinderText.SuggestedSections)
         {
             HasAtHand = AtHandGroups.Besides(await sessions.ListAsync(ct), pack.Id).Count > 0,
+            DeleteHeading = BinderText.DeleteHeading(pack.Title),
+            DeleteMessage = BinderText.DeleteMessage(pack.ItemCount),
         };
     }
 
@@ -344,6 +364,10 @@ public static class BindersApi
             Pages = DetailsText.Pages(row.Item.Range),
             OnlineLink = row.OnlineLink,
             OnlinePlace = row.OnlinePlace,
+            Sound = BinderRows.Sound(row.Item, row.Card)?.ToString(),
+            PlayAs = row.Item.PlayAs?.ToString(),
+            CanChooseSound = row.Card is { IsAlbum: false } && BinderRows.Sound(row.Item, row.Card) is not null,
+            Volume = row.Item.Volume ?? 100,
         };
 
     /// <summary>At hand's list for a binder's reader; null when there's no such binder.</summary>

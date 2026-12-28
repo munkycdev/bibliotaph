@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **New: a way to Bibliotaph's siblings.** On the web, a bar at the foot of every page except the readers leads to
+  [munkyc.dev](https://munkyc.dev), the home of Bibliotaph's maker and their other apps.
+- **Bibliotaph on the web has moved to [bibliotaph.munkyc.dev](https://bibliotaph.munkyc.dev).** Pages opened at
+  bibliotaph.online go to the same page there, and connected PCs and Macs carry on without a change. You sign in once
+  more. Books you saved offline in the browser need saving again, and if you installed Bibliotaph from the browser or
+  use the Send to Bibliotaph bookmark, add them again from the new address.
+- **The Send to Bibliotaph extension opens the new address.** Version 1.1 for Chrome and Edge works at both. Your
+  browser may ask you to allow the new one when it updates.
+- **Fixed: a book added as owned elsewhere could miss its online lookup.** When it was added just as your library
+  opened, its catalogue record could be left unused, with no second try.
 - **New: favorites and binders kept offline.** Every book you heart, and every book or page range in a binder, that
   only your storage or web library has is downloaded once and kept on the PC, so it opens at the table without a
   connection; a favorite in a OneDrive folder is set to Always keep on this device. **Keep favorites and binders
@@ -9,7 +19,64 @@
   why it's kept. Unhearted or out of its binders, a book joins the other downloads. On Windows and the Mac (not
   OneDrive files there), and on the web for each browser that turns it on.
 
+## 1.7 · 28 November 2026
+
+New in 1.7.1486 (28 November 2026):
+
+- **New: sound cues in binders.** A track or an album in a binder now says how it plays (**Music**, **Ambience** or
+  **One-shot**) and has its own play button in the list, so starting it leaves the page you're reading alone. Click a
+  sound to set **Play as** and its **Volume** for that binder; both follow the binder to your other devices. The play
+  button on a section's heading, **Play this section's sound**, changes the scene: the music cross-fades to the
+  section's music, its ambience starts, and anything the section doesn't list fades out. **Next** and **Previous** in
+  a binder now pass over sounds and go to the next page to read (in 1.7 they stopped on each track).
+- **New: three loops, one-shots and cross-fades in the player.** Up to three sounds loop as ambience at once, each
+  with its own volume, under "Ambience · 3" in the player. A sound effect plays once over everything without
+  stopping the music: right-click a track in the Library for **Play once over the music** or **Loop as ambience**.
+  Changing the music yourself cross-fades (**Cross-fade** in Settings > Preferences: Off, 1, 3, 5 or 10 seconds),
+  while an album still plays straight from track to track. **Fade out everything** brings it all down together. On
+  Windows, the Mac and the web.
+- **Fixed: the volume sliders did nothing on an iPhone.** The web player now sets volume in a way iPhone's browser
+  honours.
+
+- **New: music and sound in your library, with a player.** Bibliotaph now reads MP3, M4A, FLAC, WAV, Ogg and Opus
+  files, by their tags: title, artist, album, genre and how long they play ("MP3 · 4:32"). A folder of two or more
+  tracks is one album card, "Album · 12 tracks", with its artwork as the cover, so a soundtrack bundle doesn't flood
+  the Library. Find them under the new **Audio** kind or with `format:audio`. Types **Music**, **Ambience** and
+  **Sound effect** come from the tags and folder names. Bibliotaph never changes a file's tags.
+- **New: the player.** Opening a track or an album plays it in a player along the foot of the window, which keeps
+  playing as you read: play and pause, previous and next, shuffle, repeat the album or one track, the position, the
+  volume and what's up next. On the Mac it's **Now Playing** in the toolbar and the new **Controls** menu. The media
+  keys and the system's media controls (Windows' media overlay, the Mac's Control Centre, a phone's lock screen on
+  the web) show the track and work it. A track in a binder plays without leaving the page you're on, and Next and
+  Previous go through the binder's songs. On Windows, Ogg and Opus need Microsoft's free Web Media Extensions; the Mac
+  can't play them.
+- **New: ambience under the music.** **Loop this track as ambience** moves the track playing to a seamless loop of its
+  own, such as rain or a busy tavern under a battle theme, with its own volume, pause and stop.
+- **New: soundtracks go with their books.** An album or track beside a book, or in a folder of extras under it such
+  as Music, Soundtrack, OST or SFX, goes with that book as maps and handouts do, and takes its game system, setting
+  and the rest; one named after the book ("… OST") is suggested in Needs review.
+- **New: delete a binder from its card.** Right-click a binder on the Binders page (Control-click on a Mac) for **Open**,
+  **Edit binder**, **Duplicate** and **Delete binder…**, or press **Delete** on it (Windows and web). Deleting now asks first, here and on
+  the Edit binder page, and **Undo** still brings it back. The books and their files are never touched.
+
 ## 1.6 · 9 November 2026
+
+New in 1.6.1472 (28 November 2026):
+
+- **New: a new PC takes what your other devices already worked out.** A book one of your devices looked up online
+  isn't looked up again on another, as long as it was asked of every online library and searched by the same ISBNs,
+  codes and titles; its record, or that nothing was found, is used as it is. Adventures the AI read on their own
+  pages and the pages read for meaning are shared the same way, so a new PC's AI and embedding model read only what
+  no device has read yet. A PC you've just connected waits up to half a minute for these before it looks anything up
+  or sends anything to the AI. **Look every book up again** and **Only the N not found** in Settings > Processing
+  still ask the online libraries afresh, and share what they find. What your devices already did before this update
+  is shared too, the first time each one connects after it. On Windows, the Mac and the web.
+
+New in 1.6.1467 (27 November 2026):
+
+- **Changed: the built-in AI lets its memory go sooner.** The model now unloads half a minute after the last book is
+  read, instead of five minutes, so the graphics memory (or a Mac's memory) comes back soon after the AI runs out of
+  work. After a question in Ask, it still stays loaded for five minutes so a follow-up answers straight away.
 
 New in 1.6.1464 (27 November 2026):
 

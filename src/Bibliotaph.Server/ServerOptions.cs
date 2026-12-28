@@ -24,8 +24,17 @@ public sealed class ServerOptions
     /// <summary>A library nobody has used for this long is closed, so its connections and writer don't sit idle.</summary>
     public TimeSpan LibraryIdle { get; set; } = TimeSpan.FromMinutes(20);
 
-    /// <summary>The origin invitation links point at, such as https://bibliotaph.online. Unset, the request's own.</summary>
+    /// <summary>The site's address as people reach it, such as https://bibliotaph.munkyc.dev, for the links it gives out. Unset, the request's own.</summary>
     public string? PublicOrigin { get; set; }
+
+    /// <summary>
+    /// Host names the site used to have, such as www.example.com, whose page visits go to <see cref="PublicOrigin"/>.
+    /// Named one by one, so the container app's own address keeps answering. Unset, nothing redirects.
+    /// </summary>
+    public string[]? FormerHosts { get; set; }
+
+    /// <summary>Whether that redirect is a 301, which browsers may keep for good, rather than a 302, which they don't.</summary>
+    public bool MovedPermanently { get; set; }
 
     /// <summary>
     /// The Data Protection key ring's blob (https://account.blob.core.windows.net/container/keys.xml) and the Key Vault

@@ -1,10 +1,12 @@
 @page "/binders"
 @inject BindersClient BindersApi
 @inject BinderActions Actions
+@inject BinderDialogs Dialogs
 @inject NavigationManager Navigation
 
 @* The Binders page: every binder as a card, in groups, each by title: upcoming, at hand, without a date,
-   and earlier ones behind a link. A card opens the binder; New binder makes one and opens it. *@
+   and earlier ones behind a link. A card opens the binder; New binder makes one and opens it. A card's
+   right-click menu opens, edits, duplicates or deletes its binder, as on Windows, and Delete on a card asks to delete it. *@
 <PageHeading Title="Binders" Subtitle="@Subtitle">
     <Actions>
         <button class="bt-button primary" @onclick="CreateAsync"><Icon Name="Plus" />New binder</button>
@@ -40,7 +42,7 @@ else
         @if (_earlier)
         {
             <div class="bt-collectioncards bt-bindergroup" aria-label="Earlier binders">
-                @foreach (var card in list.Earlier) { <BinderTile @key="card.Id" Card="card" /> }
+                @foreach (var card in list.Earlier) { @Tile(card) }
             </div>
         }
     }
@@ -56,6 +58,7 @@ else
     BinderList? _list;
     ActionResult? _note;
     bool _earlier;
+    long? _menu;
 
     protected override async Task OnInitializedAsync()
     {
@@ -83,9 +86,67 @@ else
         if (cards.Count == 0) return;
         <span class="bt-eyebrow bt-eyebrow-block bt-bindergroupheading">@heading</span>
         <div class="bt-collectioncards" aria-label="@label">
-            @foreach (var card in cards) { <BinderTile @key="card.Id" Card="card" /> }
+            @foreach (var card in cards) { @Tile(card) }
         </div>
     };
+
+    RenderFragment Tile(BinderCard card) => __builder =>
+    {
+        <div class="bt-bindertile" @key="card.Id" @oncontextmenu="() => _menu = card.Id" @oncontextmenu:preventDefault="true" @onkeydown="e => TileKeyAsync(card, e)">
+            <BinderTile Card="card" />
+            @if (_menu == card.Id)
+            {
+                <div class="bt-backdrop fixed bt-menuback" @onclick="() => _menu = null" @oncontextmenu="() => _menu = null" @oncontextmenu:preventDefault="true"></div>
+                <div class="bt-menu bt-cardmenu" role="menu" aria-label="@card.Title" @onkeydown:stopPropagation="true" @onkeydown="MenuKey">
+                    <a class="bt-menuitem" role="menuitem" href="@($"binders/{card.Id}")">Open</a>
+                    <a class="bt-menuitem" role="menuitem" href="@($"binders/{card.Id}/edit")" title="Arrange its items and write its notes">Edit binder</a>
+                    <button class="bt-menuitem" role="menuitem" @onclick="() => DuplicateAsync(card)">Duplicate</button>
+                    <button class="bt-menuitem" role="menuitem" title="The books and their files stay" @onclick="() => DeleteAsync(card)">Delete binder…<span class="bt-gesture">Del</span></button>
+                </div>
+            }
+        </div>
+    };
+
+    void MenuKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _menu = null;
+    }
+
+    async Task TileKeyAsync(BinderCard card, KeyboardEventArgs e)
+    {
+        if (e.Key == "Delete") await DeleteAsync(card);
+    }
+
+    /// <summary>The copy joins the page, without a date, rather than opening, as Windows does.</summary>
+    async Task DuplicateAsync(BinderCard card)
+    {
+        _menu = null;
+        try
+        {
+            await BindersApi.DuplicateBinderAsync(card.Id);
+            await LoadAsync();
+        }
+        catch (ApiProblemException e)
+        {
+            _note = new ActionResult(e.Message);
+        }
+    }
+
+    /// <summary>Once the user says yes: the binder goes, never its books, and the note here says so, with Undo.</summary>
+    async Task DeleteAsync(BinderCard card)
+    {
+        _menu = null;
+        if (!await Dialogs.ConfirmAsync(card.DeleteHeading, card.DeleteMessage, "Delete")) return;
+        try
+        {
+            _note = await BindersApi.DeleteBinderAsync(card.Id);
+            await LoadAsync();
+        }
+        catch (ApiProblemException e)
+        {
+            _note = new ActionResult(e.Message);
+        }
+    }
 
     /// <summary>A new binder opens at once, ready for books and pages.</summary>
     async Task CreateAsync()

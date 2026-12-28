@@ -176,10 +176,10 @@ public sealed class AiSettings(SettingsStore settings, IApiKeyStore keys, Func<s
     /// <summary>The client for the built-in AI on <paramref name="model"/>: a model's id from <see cref="BuiltInModels"/>, or a file's path.</summary>
     public IModelClient BuiltInClientFor(string model) => Activity.Track(UntrackedBuiltInClientFor(model));
 
-    BuiltInModelClient UntrackedBuiltInClientFor(string model)
+    BuiltInModelClient UntrackedBuiltInClientFor(string model, bool background = false)
     {
         var engine = builtIn ?? throw new InvalidOperationException("This app has no built-in AI engine.");
-        return new BuiltInModelClient(engine, Http.Value, BuiltInModels.PathFor(model, engine.Options.ModelsFolder));
+        return new BuiltInModelClient(engine, Http.Value, BuiltInModels.PathFor(model, engine.Options.ModelsFolder), background);
     }
 
     /// <summary>Switches reading whole books on or off, and keeps the choice.</summary>
@@ -238,22 +238,31 @@ public sealed class AiSettings(SettingsStore settings, IApiKeyStore keys, Func<s
             EmbeddingModel = Blank(setup.EmbeddingModel),
             BuiltInEmbeddingModel = Blank(setup.BuiltInEmbeddingModel),
         };
+        // The built-in engine stops sooner after work nobody waits on (reading books, whole-book scans, background
+        // vectors) than after a person's question, so those get clients of their own; a server's client is the same.
+        var useBuiltIn = setup.IsReady && setup.BuiltIn && builtIn is not null;
         var untracked = !setup.IsReady ? null
             : setup.BuiltIn ? builtIn is null ? null : UntrackedBuiltInClientFor(setup.BuiltInModel!)
             : _clients(setup.Endpoint!);
+        var background = useBuiltIn ? UntrackedBuiltInClientFor(setup.BuiltInModel!, background: true) : untracked;
         var client = untracked is null ? null : Activity.Track(untracked);
+        var reader = background is null ? null : ReferenceEquals(background, untracked) ? client : Activity.Track(background);
         // The same endpoint as the chat model, never another: pages go only where Settings says.
         // A built-in one is used once its file is here; the finished download refreshes this.
+        var builtInVectors = !setup.IsReady || !setup.BuiltIn || builtInEmbedding is null || setup.BuiltInEmbeddingModel is null
+            || BuiltInModels.PathFor(setup.BuiltInEmbeddingModel, builtInEmbedding.Options.ModelsFolder) is not { } path || !File.Exists(path) ? null
+            : path;
         var embedder = !setup.IsReady ? null
             : setup.BuiltIn
-                ? builtInEmbedding is null || setup.BuiltInEmbeddingModel is null
-                    || BuiltInModels.PathFor(setup.BuiltInEmbeddingModel, builtInEmbedding.Options.ModelsFolder) is not { } path || !File.Exists(path) ? null
-                    : new BuiltInEmbeddingClient(builtInEmbedding, Http.Value, path)
+                ? builtInVectors is null ? null : new BuiltInEmbeddingClient(builtInEmbedding!, Http.Value, builtInVectors)
             : setup.EmbeddingModel is null ? null : _clients(setup.Endpoint!) as IEmbeddingClient;
+        var backgroundEmbedder = builtInVectors is not null && embedder is not null
+            ? new BuiltInEmbeddingClient(builtInEmbedding!, Http.Value, builtInVectors, background: true)
+            : embedder;
         _state = new AiState(setup,
-            client is null ? null : new ModelClassifier(client, setup.RunProvider, setup.ModelName!),
+            reader is null ? null : new ModelClassifier(reader, setup.RunProvider, setup.ModelName!),
             client is null ? null : new ModelPlainSearchInterpreter(client, setup.ModelName!),
-            client, untracked, embedder is null ? null : Activity.Track(embedder), embedder);
+            client, background, embedder is null ? null : Activity.Track(embedder), backgroundEmbedder);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -410,7 +419,8 @@ public sealed class ClassificationResults(ClassificationStore runs, EntryStore e
 /// <remarks>
 /// After a book's own values, the model is asked which of its bookmarks are self-contained adventures, when the rules
 /// proposed nothing; what passes the evidence check is a proposal for Needs review. Each adventure marked in the file
-/// is then classified on its own pages, onto its own card, once per model and prompt.
+/// is then classified on its own pages, onto its own card, once per model and prompt, unless another of the user's
+/// devices read the same pages of the same file with this prompt.
 /// </remarks>
 public sealed class ClassifyStage(
     AiSettings ai, LibraryStore library, IndexQueries queries, ClassifierInputs inputs, ClassificationStore runs, ClassificationResults results,
@@ -447,11 +457,13 @@ public sealed class ClassifyStage(
         var kept = state.Setup.SkippedRoots;
         if (kept.Count > 0 && (await library.GetRootIdsAsync(job.DocumentId, ct)).Any(kept.Contains))
             return new StageOutcome.Done(StageStatus.Skipped, [], "Its library folder isn't sent to AI.");
+        // A new PC takes its other devices' readings, which come at the first pass with the web library, rather than reading them again.
+        if (shared is not null) await shared.CatchUpAsync(ct);
         // Read here by this model, or on another of the user's devices with this prompt: the AI reads a book once.
         var read = await runs.HasRunAsync(job.ContentHash, classifier.Model, ClassifierPrompt.Version, ct)
             || await runs.HasSharedRunAsync(job.ContentHash, ClassifierPrompt.Version, ct)
             || (shared is not null && await shared.TryApplyAsync(job.DocumentId, job.ContentHash, ct));
-        var unread = await UnreadPartsAsync(job.DocumentId, classifier.Model, ct);
+        var unread = await UnreadPartsAsync(job.DocumentId, job.ContentHash, classifier.Model, ct);
         if (read && unread.Count == 0) return StageOutcome.Complete();
         if (await queries.GetStageStatusAsync(job.DocumentId, Stage.Ocr, ct) is StageStatus.Pending or StageStatus.Running)
             return new StageOutcome.Later(StageWaits.ForOcr, "Waiting for its scanned pages to be read.");
@@ -535,12 +547,18 @@ public sealed class ClassifyStage(
         return null;
     }
 
-    /// <summary>The adventures with pages in this document that this model and prompt haven't read on their own pages, from any copy.</summary>
-    async Task<IReadOnlyList<(EntryId EntryId, string Title, PartPages Pages)>> UnreadPartsAsync(long documentId, string model, CancellationToken ct)
+    /// <summary>
+    /// The adventures with pages in this document that this model and prompt haven't read on their own pages, from any
+    /// copy, nor another of the user's devices with this prompt: one another device read is given its reading now.
+    /// </summary>
+    async Task<IReadOnlyList<(EntryId EntryId, string Title, PartPages Pages)>> UnreadPartsAsync(long documentId, string contentHash, string model,
+        CancellationToken ct)
     {
         var unread = new List<(EntryId, string, PartPages)>();
         foreach (var part in await parts.GetInDocumentAsync(documentId, ct))
-            if (part.Pages is { } pages && !await runs.HasRunOnAsync(part.EntryId, model, ClassifierPrompt.Version, ct))
+            if (part.Pages is { } pages && !await runs.HasRunOnAsync(part.EntryId, model, ClassifierPrompt.Version, ct)
+                && !await runs.HasSharedRunOnAsync(part.EntryId, ClassifierPrompt.Version, ct)
+                && !(shared is not null && await shared.TryApplyAdventureAsync(part.EntryId, contentHash, pages, ct)))
                 unread.Add((part.EntryId, part.Title, pages));
         return unread;
     }

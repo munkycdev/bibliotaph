@@ -30,7 +30,7 @@ public sealed class LostCovers(EntryStore entries, CoverCache covers, IImageCode
         client.Timeout = TimeSpan.FromSeconds(20);
         var version = typeof(LostCovers).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
         client.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("Bibliotaph", version));
-        client.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("(+https://bibliotaph.online)"));
+        client.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("(+https://bibliotaph.munkyc.dev)"));
         return client;
     }
     readonly SemaphoreSlim _one = new(1, 1);

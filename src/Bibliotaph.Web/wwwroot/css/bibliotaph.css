@@ -1008,7 +1008,7 @@ html:has(.bt-stickybar){scroll-padding-top:72px}
 .bt-binderreaderbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,250px) minmax(0,3fr) 260px;gap:12px}
 .bt-binderreader.nonotes .bt-binderreaderbody{grid-template-columns:minmax(150px,250px) minmax(0,3fr)}
 .bt-binderlist{background:var(--bt-side);border:1px solid var(--bt-line);border-radius:6px;padding:6px;overflow-x:hidden;overflow-y:auto;min-height:0}
-.bt-binderlistsection{display:block;margin:16px 10px 6px}
+.bt-binderlistsection{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;margin:10px 2px 2px 10px}
 .bt-binderrow{position:relative;margin-bottom:2px}
 .bt-binderrowopen{display:flex;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 28px 8px 10px;cursor:pointer;color:inherit;font:inherit}
 .bt-binderrowopen:hover{background:var(--bt-soft)}
@@ -1023,6 +1023,16 @@ html:has(.bt-stickybar){scroll-padding-top:72px}
 .bt-binderrename{position:absolute;left:30px;right:4px;top:5px;width:auto;min-width:0;box-sizing:border-box;font-size:12px;border-color:var(--bt-line);background:var(--bt-panel)}
 .bt-binderrowrename{position:absolute;right:2px;top:4px;visibility:hidden}
 .bt-binderrow:hover .bt-binderrowrename,.bt-binderrow:focus-within .bt-binderrowrename{visibility:visible}
+.bt-binderrow.sound .bt-binderrowopen{padding-right:56px}
+.bt-binderrow.sound .bt-binderrowrename{right:28px}
+.bt-binderrowplay{position:absolute;right:2px;top:4px}
+.bt-binderrowplay.on,.bt-bindersound.on{color:var(--bt-accent)}
+.bt-bindersound{display:flex;align-items:center;gap:5px}
+.bt-bindersoundpanel{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:4px 6px 10px 10px}
+.bt-bindersoundpanel .bt-segments{background:var(--bt-soft);margin-bottom:4px;max-width:100%}
+.bt-bindersoundpanel .bt-segments button{padding:5px 10px;font-size:11px}
+.bt-bindersoundvolume{display:flex;align-items:center;gap:10px;width:100%}
+.bt-bindersoundvolume .bt-range{flex:1;min-width:0}
 .bt-binderreaderview{min-width:0;min-height:0;display:flex;flex-direction:column}
 .bt-binderreaderview>.bt-reader{flex:1}
 .bt-bindernotespanel{display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -1152,6 +1162,7 @@ html:has(.bt-stickybar){scroll-padding-top:72px}
 .bt-book,.bt-listitem{position:relative}
 .bt-menu.bt-cardmenu{top:34px;left:8px;right:auto}
 .bt-listitem .bt-menu.bt-cardmenu{top:70%;left:48px}
+.bt-bindertile{position:relative}
 .bt-cardmenu .bt-menuitem svg{flex-shrink:0;color:var(--bt-muted)}
 .bt-menuback-item{justify-content:flex-start;gap:6px;color:var(--bt-muted);border-bottom:1px solid var(--bt-line);border-radius:4px 4px 0 0;margin-bottom:3px}
 a.bt-menuitem{text-decoration:none}
@@ -1279,6 +1290,23 @@ a.bt-menuitem{text-decoration:none}
 .bt-sitefoot{border-top:1px solid var(--bt-line);margin-top:24px;padding:24px;font-size:12px;color:var(--bt-muted);text-align:center}
 .bt-sitefoot nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
 .bt-sitefoot .bt-tagline{display:block;margin-bottom:14px;font-size:16px}
+/* The munkyc.dev bar (Footer.MunkycBar): the last thing on every page but the readers, the same on each munkyc.dev app
+   and in both themes, so its colours and fonts are its own. Its side padding is that of the footer above it. */
+@font-face{font-family:'Munkyc Wordmark';src:url('../fonts/munkyc-wordmark.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'Munkyc Tagline';src:url('../fonts/munkyc-tagline.woff2') format('woff2');font-weight:300;font-display:swap}
+.munkyc-bar{display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:64px;padding:10px 24px;border-top:1px solid #353a37;background:#151716 url('../brand/munkyc-contours.svg') right center/auto 100% no-repeat;color:#f3f4f1;font-size:16px;font-weight:300;line-height:1.35;text-decoration:none}
+.munkyc-bar img{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px #fdf8ec80}
+.munkyc-bar b{font-family:'Munkyc Wordmark','DM Sans',sans-serif;font-weight:300;letter-spacing:.2em}
+.munkyc-bar span{margin-left:auto;margin-right:-.12em;font-family:'Munkyc Tagline','DM Sans',sans-serif;letter-spacing:.12em;white-space:nowrap;text-decoration:underline transparent 2px;text-underline-offset:5px}
+.munkyc-bar:hover span{text-decoration-color:#d9aa53}
+.munkyc-bar:focus-visible{outline:2px solid #d9aa53;outline-offset:-4px}
+.bt-workarea>.munkyc-bar{padding-inline:30px}
+.bt-signin:has(+.munkyc-bar){min-height:calc(100vh - 64px)}
+#bt-main:has(.bt-reader,.bt-binderreader)~.munkyc-bar,.bt-reader~.munkyc-bar{display:none}
+@media(min-width:1250px){.bt-workarea>.munkyc-bar{padding-inline:42px}}
+@media(max-width:850px){.bt-workarea>.munkyc-bar{padding-inline:22px}}
+@media(max-width:620px){.munkyc-bar,.bt-workarea>.munkyc-bar{padding-inline:18px}}
+@media(max-width:400px){.munkyc-bar span{margin-right:-.06em;letter-spacing:.06em}}
 .bt-licences .bt-poweredby{margin-top:4px;width:104px;height:24px}
 @media(max-width:620px){.bt-sitenav{gap:14px}.bt-sitehead{padding:16px}}
 /* The landing page: what Bibliotaph is, shown with small made-up pieces of the app beside the real screenshot. */
@@ -1510,3 +1538,43 @@ a.bt-sumrow:hover>span:first-child{color:var(--bt-accent)}
 main:has(.bt-organizepanel) .bt-books,main:has(.bt-organizepanel) .bt-booklist{margin-right:316px}
 @media(max-width:850px){.bt-organizepanel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-radius:12px 12px 0 0}
 main:has(.bt-organizepanel) .bt-books,main:has(.bt-organizepanel) .bt-booklist{margin-right:0;margin-bottom:52vh}}
+/* The player, along the foot of the work area while something plays, as the Windows app's bar. */
+.bt-player{position:sticky;bottom:0;z-index:12;display:grid;grid-template-columns:minmax(160px,1fr) minmax(260px,420px) minmax(160px,1fr);align-items:center;gap:16px;min-height:64px;padding:8px 16px;background:var(--bt-panel);border-top:1px solid var(--bt-line)}
+.bt-playernow{display:flex;align-items:center;gap:10px;min-width:0}
+.bt-playercover{flex:none;width:44px;height:44px;border-radius:4px;overflow:hidden;background:var(--bt-soft);display:grid;place-items:center;color:var(--bt-muted)}
+.bt-playercover img{width:100%;height:100%;object-fit:cover}
+.bt-playertext{display:flex;flex-direction:column;min-width:0}
+.bt-playertext strong,.bt-playertext span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-playertext strong{font-weight:550}
+.bt-playertext span{font-size:11px;color:var(--bt-muted)}
+.bt-playertext .bt-playerproblem{color:light-dark(#8a5a1c,#e0b878)}
+.bt-playercontrols{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.bt-playerbuttons{display:flex;justify-content:center;gap:6px}
+.bt-player .bt-icon.active,.bt-playpause{color:var(--bt-accent)}
+.bt-player .bt-icon:disabled{opacity:.4;cursor:default}
+.bt-playertime{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--bt-muted);font-variant-numeric:tabular-nums}
+.bt-playertime span{min-width:36px}
+.bt-playertime span:first-child{text-align:right}
+.bt-playertime .bt-range{flex:1}
+.bt-playerside{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--bt-muted);min-width:0}
+.bt-range{accent-color:var(--bt-accent);height:18px;cursor:pointer;margin:0}
+.bt-volume{width:84px}
+.bt-volume.small{width:64px}
+.bt-playerqueue{position:relative}
+.bt-queuemenu{top:auto;bottom:calc(100% + 6px);width:340px;max-width:min(340px,90vw);max-height:360px;overflow:auto}
+.bt-queuemenu .bt-eyebrow{display:block;margin:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-queuemenu .bt-menuitem span:first-child{overflow:hidden;text-overflow:ellipsis}
+.bt-queuemenu .bt-menuitem.active{color:var(--bt-accent);font-weight:550}
+.bt-ambience{display:flex;align-items:center;gap:2px;margin-left:6px;padding:2px;border-radius:5px;background:var(--bt-soft);color:var(--bt-accent);min-width:0}
+.bt-loopchip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:4px;font-size:12px;color:var(--bt-text);cursor:pointer;white-space:nowrap}
+.bt-loopchip svg{color:var(--bt-accent)}
+.bt-loopchip:hover,.bt-loopchip.active{background:var(--bt-panel)}
+.bt-loopmenu{right:0;left:auto;padding:8px 14px 10px;color:var(--bt-text)}
+.bt-loopmenu .bt-eyebrow{margin:2px 0 6px}
+.bt-looprow{display:flex;align-items:center;gap:8px;padding:2px 0}
+.bt-looprow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-looprow .bt-range{flex:none;width:96px}
+.bt-loopmenu p{margin:8px 0 0;white-space:normal}
+.bt-workarea:has(.bt-player) .bt-reader,.bt-workarea:has(.bt-player) .bt-binderreader{height:calc(100vh - 68px - 66px - 64px)}
+.bt-readerplaying{display:grid;place-items:center;text-align:center;gap:6px;padding:60px 20px;color:var(--bt-muted)}
+@media(max-width:850px){.bt-player{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.bt-playercontrols{grid-column:1/-1;grid-row:2}.bt-volume{display:none}}

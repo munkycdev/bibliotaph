@@ -27,16 +27,16 @@ runs:
 
     # The runner image has no .NET 11, and downloading it took about 40 seconds a run. The SDK lives in its own folder
     # so it can be cached; setup-dotnet finds it there and only puts it on the path.
-    - uses: actions/cache@v4
+    - uses: actions/cache@v6
       with:
         path: ${{ env.DOTNET_INSTALL_DIR }}
         key: dotnet-${{ runner.os }}-${{ env.DOTNET_SDK }}
 
-    - uses: actions/setup-dotnet@v4
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{ env.DOTNET_SDK }}
 
-    - uses: actions/cache@v4
+    - uses: actions/cache@v6
       with:
         path: ${{ env.NUGET_PACKAGES }}
         key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json') }}
@@ -52,7 +52,7 @@ runs:
 
     # llama.cpp's server for the built-in AI, and the tiny model its test runs; both pinned in build/engine.json. The
     # app's build copies the server beside it, so the smoke job needs it too.
-    - uses: actions/cache@v4
+    - uses: actions/cache@v6
       with:
         path: artifacts/cache
         key: engine-${{ hashFiles('build/engine.json') }}

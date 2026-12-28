@@ -16,6 +16,12 @@ public static class BookCommands
     /// <summary>Open on D&amp;D Beyond: the book's page where the user owns it online, in the browser.</summary>
     public static RoutedUICommand OpenOnline { get; } = new("Open online", nameof(OpenOnline), typeof(BookCommands));
 
+    /// <summary>Loop as ambience, for one audio file: it goes round under the music.</summary>
+    public static RoutedUICommand LoopAsAmbience { get; } = new("Loop as ambience", nameof(LoopAsAmbience), typeof(BookCommands));
+
+    /// <summary>Play once over the music, for one audio file: a sound effect.</summary>
+    public static RoutedUICommand PlayOnce { get; } = new("Play once over the music", nameof(PlayOnce), typeof(BookCommands));
+
     public static RoutedUICommand Details { get; } = new("Details", nameof(Details), typeof(BookCommands));
 
     /// <summary>Add to favorites, or Remove from favorites.</summary>

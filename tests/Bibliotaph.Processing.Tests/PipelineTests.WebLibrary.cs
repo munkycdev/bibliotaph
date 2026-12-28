@@ -92,7 +92,7 @@ public abstract partial class PipelineTests
             Assert.Equal(hash + ".jpg", entry.Cover);
             Assert.Equal(_web.Covers[hash + ".jpg"], await File.ReadAllBytesAsync(new CoverCache(_paths).PathFor(hash + ".jpg"), Ct));
             Assert.Equal("Adventures", source.FolderHint);
-            Assert.Equal("bibliotaph.online › OneDrive · Dana › RPG › Adventures › Lantern.pdf", _shelf.Show(source.FullPath));
+            Assert.Equal("bibliotaph.munkyc.dev › OneDrive · Dana › RPG › Adventures › Lantern.pdf", _shelf.Show(source.FullPath));
             Assert.Equal(0, _web.Downloads);
         }
 

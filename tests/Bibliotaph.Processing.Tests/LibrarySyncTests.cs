@@ -286,6 +286,34 @@ public sealed class LibrarySyncTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task How_a_binders_sound_plays_and_how_loud_reaches_the_other_PC_and_clearing_it_does_too()
+    {
+        var rain = await _desk.AddBookAsync('a');
+        await _laptop.AddBookAsync('a');
+        var desk = new SessionStore(_desk.Contexts);
+        var laptop = new SessionStore(_laptop.Contexts);
+        var binder = await desk.CreateAsync("Session 4", ct: Ct);
+        var item = Assert.Single(await desk.AddItemsAsync(binder.Id, [new NewSessionItem(rain, Label: "Rain")], ct: Ct));
+        await desk.UpdateItemSoundAsync(item, SoundRole.Ambience, 40, Ct);
+
+        await RoundAsync();
+
+        var pack = Assert.Single(await laptop.ListAsync(Ct));
+        var there = Assert.Single((await laptop.GetAsync(pack.Id, Ct))!.Items);
+        Assert.Equal(SoundRole.Ambience, there.PlayAs);
+        Assert.Equal(40, there.Volume);
+
+        _desk.Clock.Now += TimeSpan.FromMinutes(1);
+        _laptop.Clock.Now += TimeSpan.FromMinutes(1);
+        await desk.UpdateItemSoundAsync(item, null, null, Ct);
+        await RoundAsync();
+
+        there = Assert.Single((await laptop.GetAsync(pack.Id, Ct))!.Items);
+        Assert.Null(there.PlayAs);
+        Assert.Null(there.Volume);
+    }
+
+    [Fact]
     public async Task Closing_while_the_web_library_is_slow_stops_without_an_error_and_the_next_start_writes_what_changed()
     {
         var abbey = await _desk.AddBookAsync('a');

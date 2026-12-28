@@ -18,7 +18,7 @@ public sealed partial class SettingsWindow
         var bindings = Load(devices);
         var form = new Form();
 
-        var connection = form.Section("bibliotaph.online",
+        var connection = form.Section("bibliotaph.munkyc.dev",
             "Connected, this Mac keeps its folders, corrections, collections and binders in step with your other devices, and looks books up through the web library.");
         var connect = Button("Connect…", devices.ConnectCommand, bindings);
         connect.KeyEquivalent = "\r";

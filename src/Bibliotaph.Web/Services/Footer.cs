@@ -33,6 +33,13 @@ public static class Footer
         ("https://github.com/munkycdev/bibliotaph", "Source code"),
     ];
 
+    /// <summary>
+    /// The bar at the foot of every page that leads to munkyc.dev, the same on each of its apps. Its fonts hold only the
+    /// letters it uses, so other words need new ones.
+    /// </summary>
+    public const string MunkycBar =
+        """<a class="munkyc-bar" href="https://munkyc.dev" target="_blank" rel="noopener"><img src="/brand/munkyc-mark.png" alt="" /><b>MUNKYC</b><span>this app has siblings</span></a>""";
+
     public static string Tagline() => Taglines[Random.Shared.Next(Taglines.Count)];
 
     /// <summary>"1.3.0 (4578ab9)": the build's version, and its commit when it was built from git.</summary>

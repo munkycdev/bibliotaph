@@ -15,7 +15,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261113192218_CatalogCompanionLinks";
+    public override string LastMigrationId => "20261129002302_CatalogBinderSound";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1300,6 +1300,10 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER")
                     .HasColumnName("page_ref_id");
 
+                b.Property<string>("PlayAs")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("play_as");
+
                 b.Property<int>("Position")
                     .HasColumnType("INTEGER")
                     .HasColumnName("position");
@@ -1311,6 +1315,10 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("SyncId")
                     .HasColumnType("TEXT")
                     .HasColumnName("sync_id");
+
+                b.Property<int?>("Volume")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("volume");
 
                 b.HasKey("Id");
 

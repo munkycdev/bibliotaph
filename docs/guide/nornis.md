@@ -5,13 +5,13 @@
 [Nornis](https://nornis.app) is a campaign app for game masters and their players, from Bibliotaph's maker.
 Connected, Bibliotaph becomes where your Nornis sourcebooks live: your books stay in your own storage, Bibliotaph
 catalogues and indexes them, and Nornis asks Bibliotaph when it needs them. This works with your library at
-[bibliotaph.online](web.md); a Windows PC connected to it sees the same collections, with the same **Nornis world** and
+[bibliotaph.munkyc.dev](web.md); a Windows PC connected to it sees the same collections, with the same **Nornis world** and
 **World gone** marks.
 
 ## Connecting Nornis
 
 You connect from Nornis, not from Bibliotaph: in Nornis, choose to connect Bibliotaph. Your browser comes to
-bibliotaph.online, which signs you in with your MunkyC sign-in (the one Nornis uses, so usually without asking) and
+bibliotaph.munkyc.dev, which signs you in with your MunkyC sign-in (the one Nornis uses, so usually without asking) and
 goes back to Nornis when it's done. If you don't have a Bibliotaph account yet, connecting makes one, without an
 invitation, while there's room for new accounts; when there isn't, Nornis says so.
 
@@ -62,7 +62,7 @@ upload or remove files in Nornis, Nornis tells Bibliotaph, which looks at that w
 Nornis goes the way a file deleted from your other storage does. Bibliotaph only reads these files, and you can read
 them in the reader like any other book, such as an adventure you printed in Nornis's Prep. Nornis decides which of a
 world's files are listed. If the reader says **The file couldn't be reached** for one of them, Nornis's storage isn't
-letting bibliotaph.online read it yet; the site's administrator fixes that by running its setup again.
+letting bibliotaph.munkyc.dev read it yet; the site's administrator fixes that by running its setup again.
 
 If you already own the same book elsewhere in your library, Bibliotaph finds it and keeps it as a second copy, as it
 does for any folder. Remove a world's folder with its **×** if you don't want its books in your library; it stays
@@ -97,11 +97,11 @@ Nornis asks for this as soon as someone opens a world, so it's usually ready by 
 ## Sending pages to Nornis
 
 The reader has **Send to Nornis** for a book that's in one of your worlds' collections, on
-[bibliotaph.online](web.md) and in the Windows app on a PC connected to it. It opens with the page you're on, or an adventure's pages, as From and To; change them to the pages you
+[bibliotaph.munkyc.dev](web.md) and in the Windows app on a PC connected to it. It opens with the page you're on, or an adventure's pages, as From and To; change them to the pages you
 want, up to 40, give the excerpt a label if you like, and pick the world if the book is in more than one. **Open in
 Nornis** opens Nornis in a new tab (on Windows, in your browser), where it reads those pages from your web library and
 asks you to confirm the excerpt. Bibliotaph sends Nornis nothing itself. On Windows, the file you have open must be in
-your web library too, since that's where Nornis reads it, and the PC needs to reach bibliotaph.online.
+your web library too, since that's where Nornis reads it, and the PC needs to reach bibliotaph.munkyc.dev.
 
 A binder's item of pages has **Send to Nornis** in its menu (right-click it while editing the binder), with the item's
 label; a whole book in a binder isn't an excerpt. A book in a folder you keep from AI shows the action greyed out,

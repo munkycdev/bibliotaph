@@ -10,6 +10,9 @@ public static class SettingKeys
     /// <summary>Where the last pop-out reader window was: a <c>WindowPlacement</c> in pixels.</summary>
     public const string ReaderWindow = "reader-window";
 
+    /// <summary>How long the player takes to fade from one sound to the next on this PC, in seconds; 0 cuts.</summary>
+    public const string CrossFade = "player.cross-fade";
+
     /// <summary>
     /// The web server's keys for model services, sealed with the server's own keys, which nothing but that server can
     /// open.
@@ -64,7 +67,7 @@ public static class SettingKeys
     /// <summary>Where the web library looked books up when this PC last asked it ("Open Library or Google Books").</summary>
     public const string LookUpWebCatalogues = "lookup.web-catalogues";
 
-    /// <summary>The web library's address, when it isn't bibliotaph.online: only a developer sets it.</summary>
+    /// <summary>The web library's address, when it isn't bibliotaph.munkyc.dev: only a developer sets it.</summary>
     public const string WebAddress = "web.address";
 
     /// <summary>The model server's address, as "http://localhost:11434". No AI runs until there is one.</summary>

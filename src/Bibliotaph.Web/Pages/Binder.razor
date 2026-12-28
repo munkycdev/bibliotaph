@@ -35,7 +35,7 @@ else
             <a class="bt-button primary" href="@($"binders/{Id}")" title="Back to the binder's pages in the reader" @onclick="SaveNotesAsync"><Icon Name="Check" />Done</a>
             <button class="bt-icon" title="Edit title and date" aria-label="Edit title and date" @onclick="EditAsync"><Icon Name="Pencil" /></button>
             <button class="bt-icon" title="Duplicate" aria-label="Duplicate" @onclick="DuplicateAsync"><Icon Name="Copy" /></button>
-            <button class="bt-icon" title="Delete (the books stay)" aria-label="Delete binder" @onclick="DeleteAsync"><Icon Name="Trash2" /></button>
+            <button class="bt-icon" title="Delete binder (the books stay)" aria-label="Delete binder" @onclick="DeleteAsync"><Icon Name="Trash2" /></button>
         </div>
     </div>
 
@@ -215,9 +215,10 @@ else
         }
     }
 
-    /// <summary>The books stay; the Binders page says so, with Undo.</summary>
+    /// <summary>Once the user says yes: the books stay, and the Binders page says so, with Undo.</summary>
     async Task DeleteAsync()
     {
+        if (_page is not { } binder || !await Dialogs.ConfirmAsync(binder.DeleteHeading, binder.DeleteMessage, "Delete")) return;
         try
         {
             _notesSave?.Cancel();

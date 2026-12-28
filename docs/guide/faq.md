@@ -25,7 +25,7 @@ title to AdventureLookup, to fill in its details, and nothing else with them (to
 save your own token or key for them; a PC connected to your web library asks through it instead, and the name of a folder it's in where the book prints
 that name, so RPGGeek can be searched by the book's line; when you paste a book's RPGGeek address into its details,
 only the number in it is sent). If you set up AI with a model server, book excerpts go to that server, and
-only that server. See [AI](ai.md). If you connect the app to your web library at bibliotaph.online, your work and what
+only that server. See [AI](ai.md). If you connect the app to your web library at bibliotaph.munkyc.dev, your work and what
 the AI found in your books are shared with it, never the books themselves; see
 [Bibliotaph on the web](web.md#connecting-a-windows-pc). When you sign in to D&D Beyond or a store in Bibliotaph's
 browser, that site sees you as it would in any browser, and nothing about your library goes to it.
@@ -52,7 +52,9 @@ No. Bibliotaph is a Windows app, for Windows 10 (version 1809 or later) and Wind
 No. It's free and open source, under the GNU General Public License.
 
 **Which files does it read?**
-PDF, EPUB, Kindle books (MOBI, AZW and AZW3), JPG, PNG and WebP images, and WebM videos such as animated maps, including those inside ZIP files. E-books are
+PDF, EPUB, Kindle books (MOBI, AZW and AZW3), JPG, PNG and WebP images, WebM videos such as animated maps, and music
+and sound (MP3, M4A, FLAC, WAV, Ogg and Opus), including those inside ZIP files. Music plays in Bibliotaph's own
+player; see [Music and ambience](reading.md#music-and-ambience). E-books are
 searchable and catalogued like PDFs, and open in Bibliotaph's own reader. A book with DRM, or one in Amazon's newer
 KFX format, gets a card you can fill in, but its text isn't read.
 

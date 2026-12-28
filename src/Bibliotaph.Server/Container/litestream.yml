@@ -1,15 +1,30 @@
 # Every database under /data streams to Blob storage. The users folder is watched, so a library made or restored
 # while the server runs starts replicating without a restart. Pre-migration backups live outside it on purpose.
+#
+# Litestream's loops run once per database, and every library opened since the server started stays on disk and is
+# watched until the next restart, so its one-second and fifteen-second defaults added up to about 55,000 ListBlobs and
+# 12,000 writes and deletes a day, and kept the replica's CPU above Container Apps' idle line around the clock. The
+# intervals below trade that for a bounded window: a crash (not a deploy, which stops Litestream cleanly and lets it
+# send what it holds) can lose at most the last sync-interval of writes. The compaction levels stay at their defaults:
+# changing their number or order under an existing replica would change what a restore reads.
 dbs:
   - path: /data/accounts.db
+    monitor-interval: 10s
     replica:
       url: ${REPLICA_URL}/accounts.db
+      sync-interval: 10s
   - dir: /data/users
     pattern: "*.db"
     recursive: true
     watch: true
+    monitor-interval: 10s
     replica:
       url: ${REPLICA_URL}/users
+      sync-interval: 30s
+
+# L0 files are folded into L1 by compaction either way; checking for expired ones every five minutes, not every fifteen
+# seconds, only lets a few more small files wait a little longer before they go.
+l0-retention-check-interval: 5m
 
 # A restore replays every change since the latest snapshot, one small file per half minute of writing, each fetched
 # from Blob storage on its own, so a day of a busy library's changes takes over twenty minutes to come back. Litestream

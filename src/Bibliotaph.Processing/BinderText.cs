@@ -91,6 +91,16 @@ public static class BinderText
 
     public static string Deleted(string title) => $"Deleted {title}. Its books are still in your library.";
 
+    /// <summary>The question before a binder is deleted: "Delete The midnight bell?".</summary>
+    public static string DeleteHeading(string title) => $"Delete {title}?";
+
+    /// <summary>What deleting a binder takes with it, and what it leaves.</summary>
+    public static string DeleteMessage(int items) =>
+        (items == 0 ? "The binder and its notes go." : $"The binder and its {CountLabel(items)} go, with their labels and notes.")
+        + " Your books and their files aren't touched, and Undo brings the binder back.";
+
+    public const string DeleteAction = "Delete";
+
     public const string DateProblem = "That isn't a date Bibliotaph can read, such as 17/10/2026.";
 
     /// <summary>"Move to Maps", or "Move to Before the first section".</summary>
@@ -235,6 +245,17 @@ public static class BinderRows
             AddItems(section.Id);
         }
         return rows;
+    }
+
+    /// <summary>
+    /// How an item sounds, or null for one that isn't a sound: a track plays as chosen for it in this binder, else as
+    /// its type and length say; an album's tracks are always music. Pages of a book and pages online make no sound.
+    /// </summary>
+    public static SoundRole? Sound(SessionItemInfo item, LibraryEntry? card)
+    {
+        if (card is null || item.Range is not null || item.Link is not null) return null;
+        if (card.IsAlbum) return SoundRole.Music;
+        return SourceFormats.IsAudio(card.Format) ? SoundRoles.For(card.Kind, card.Duration, item.PlayAs) : null;
     }
 
     /// <summary>Move to section in an item's menu: every other section, and before the first one.</summary>

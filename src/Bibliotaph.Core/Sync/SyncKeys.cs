@@ -207,6 +207,10 @@ public static class SyncFields
     public const string Binder = "binder";
     public const string Section = "section";
     public const string Position = "position";
+
+    /// <summary>How a binder's audio item plays ("Music", "Ambience", "OneShot") and how loud, from 0 to 100, when the user chose.</summary>
+    public const string PlayAs = "playAs";
+    public const string Volume = "volume";
     public const string Card = "book";
     public const string Pages = "pages";
 

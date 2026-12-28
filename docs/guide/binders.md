@@ -50,6 +50,30 @@ the middle, and the binder's notes are on the right.
   your PC, so the session runs without a connection (see
   [favorites and binders kept offline](onedrive-and-other-pcs.md)).
 
+### Sound in a binder
+
+A track or an album you add to a binder is a sound cue. In the list it says how it plays (**Music**, **Ambience** or
+**One-shot**) and has a play button of its own, so playing it leaves the page you're reading where it is. See
+[Three ways a sound plays](reading.md#three-ways-a-sound-plays) for what each does.
+
+- **The play button** on a music item plays it, with the binder's other music queued after it in the binder's order,
+  so **Next** and **Previous** in the player step through the binder's songs. On an ambience item it starts the loop
+  under the music. On a one-shot it plays the sound once. While an item is sounding it says "playing", and its button
+  pauses the music or fades the loop out.
+- **Next** and **Previous** in the binder pass over sounds and go to the next page to read. A binder opens on its first
+  page, even when its music comes first.
+- **Click a sound** to choose how it plays here. **Play as** sets **Music**, **Ambience** or **One-shot**, and
+  **Volume** how loud it plays in this binder. Both are saved as you change them and follow the binder to your other
+  devices. Until you choose, a track plays as its type says (a track typed Ambience loops, a Sound effect plays once);
+  one with no type plays once when it's under 30 seconds, and as music otherwise. An album is always music.
+- **Play this section's sound**, the play button on a section's heading, changes the scene: the music cross-fades to
+  the section's music, its ambience starts, and any sound playing that the section doesn't list fades out. A loop that
+  both scenes share keeps playing without a break. A section with ambience and no music fades the music out. Its
+  one-shots wait in the list for you to play them.
+
+So a section a scene works well: "Tavern" with its music and a crowd loop, "Storm at sea" with waves, wind and a
+thunderclap to fire by hand. The same track can be in two sections at different volumes.
+
 ### Rules at hand
 
 Some binders are references you come back to from any other: rules, tables and the like. When you make one (or later,
@@ -69,11 +93,21 @@ Pick one and the page opens in a window of its own, so the binder and page you'r
 - Each item has a label (blank shows the book's title) and a note.
 - An item of pages from a book in a Nornis world has **Send to Nornis** in its menu, to file
   those pages as an excerpt there: see [Sending pages to Nornis](nornis.md#sending-pages-to-nornis).
-- **Duplicate** copies the binder (without its date) to start a similar one; **Delete** removes it, with **Undo**. The
-  books stay in your library either way.
+- **Duplicate** copies the binder (without its date) to start a similar one; **Delete** removes it, after asking, with
+  **Undo**. The books stay in your library either way.
 - **Show these books in the Library** shows just this binder's books; **Find resources** opens the Library to find
   more.
 - **Done** goes back to the reader.
+
+## Delete a binder
+
+On the **Binders** page, right-click a binder's card (on a Mac, Control-click it) and choose **Delete binder…**. The
+same menu has **Open**, **Edit binder** and **Duplicate**. On Windows and the web, **Delete** on a card you've tabbed to
+does the same, and so does the trash button on the **Edit binder** page everywhere.
+
+Bibliotaph asks first, saying how many items go with the binder. Its items, labels and notes go; your books and their
+files are never touched. Changed your mind? **Undo** in the note that follows brings the binder back. A binder you
+delete is deleted on your other PCs and the web too.
 
 ## When a book changes
 

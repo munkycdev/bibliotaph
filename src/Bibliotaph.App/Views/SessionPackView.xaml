@@ -156,7 +156,7 @@
                   AutomationProperties.Name="Edit title and date" Command="{Binding EditCommand}" />
           <Button x:Name="DuplicateSession" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.Copy}" ToolTip="Duplicate"
                   AutomationProperties.Name="Duplicate" Command="{Binding DuplicateCommand}" />
-          <Button x:Name="DeleteSession" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.Trash2}" ToolTip="Delete (the books stay)"
+          <Button x:Name="DeleteSession" Style="{StaticResource Bt.IconButton}" c:Ui.Icon="{StaticResource Icon.Trash2}" ToolTip="Delete binder (the books stay)"
                   AutomationProperties.Name="Delete binder" Command="{Binding DeleteCommand}" />
         </StackPanel>
         <StackPanel>

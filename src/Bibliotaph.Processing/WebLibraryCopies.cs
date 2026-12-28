@@ -11,7 +11,7 @@ namespace Bibliotaph.Processing;
 
 /// <summary>
 /// A book being downloaded to read: how much of it has come, of how much (0 when the size isn't known), and from where,
-/// in words such as "bibliotaph.online".
+/// in words such as "bibliotaph.munkyc.dev".
 /// </summary>
 public sealed record WebDownload(string ContentHash, long Received, long Total, string From = WebLibraryCopies.WebLibraryName)
 {
@@ -28,7 +28,7 @@ public sealed class NoRoomForCopyException() : IOException("There isn't enough f
 public sealed record WebCopiesSummary(int Books, long Bytes, int KeptOffline, int KeptForPreparation = 0, long KeptForPreparationBytes = 0);
 
 /// <summary>
-/// A PC's copies of the books it reads from elsewhere: the web library's, downloaded through bibliotaph.online when one
+/// A PC's copies of the books it reads from elsewhere: the web library's, downloaded through bibliotaph.munkyc.dev when one
 /// is opened or its scanned pages are read, and those in <paramref name="storage"/> connected on this PC, downloaded from
 /// the provider when one is opened to read or kept offline. They're kept in <see cref="AppPaths.WebCopies"/> under their
 /// content hash, checked against it. Those the user keeps offline stay, and so do those <see cref="OfflineKeeper"/> holds
@@ -40,7 +40,7 @@ public sealed record WebCopiesSummary(int Books, long Bytes, int KeptOffline, in
 public sealed class WebLibraryCopies(AppPaths paths, IWebBooks web, WebShelfCache shelf, SettingsStore settings, IDiskSpace disk,
     IndexingOptions? options = null, ILogger<WebLibraryCopies>? log = null, long gigabyte = 1L << 30, IRemoteFiles? storage = null) : IKeptCopies
 {
-    public const string WebLibraryName = "bibliotaph.online";
+    public const string WebLibraryName = WebLibraryPaths.Site;
 
     public const string KeptKey = "web.kept-offline";
     public const string RoomKey = "web.copies-room-gb";
@@ -73,7 +73,7 @@ public sealed class WebLibraryCopies(AppPaths paths, IWebBooks web, WebShelfCach
 
     /// <summary>
     /// The book's copy here, downloaded first when there isn't one. Throws <see cref="IOException"/> when it can't be had
-    /// now, as when bibliotaph.online can't be reached, and <see cref="FileNotFoundException"/> when the web library no
+    /// now, as when bibliotaph.munkyc.dev can't be reached, and <see cref="FileNotFoundException"/> when the web library no
     /// longer has it.
     /// </summary>
     public async Task<LocalFile> OpenAsync(DocumentSource source, CancellationToken ct)

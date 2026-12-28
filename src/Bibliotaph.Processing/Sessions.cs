@@ -178,6 +178,12 @@ public sealed class SessionsService(SessionStore sessions, EntryStore entries, L
         if (await sessions.UpdateItemAsync(itemId, label, note, ct)) _changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>How an audio item plays in its binder and how loud (<see cref="SessionStore.UpdateItemSoundAsync"/>).</summary>
+    public async Task UpdateItemSoundAsync(long itemId, SoundRole? playAs, int? volume, CancellationToken ct = default)
+    {
+        if (await sessions.UpdateItemSoundAsync(itemId, playAs, volume, ct)) _changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public async Task<bool> MoveItemAsync(long itemId, int by, CancellationToken ct = default)
     {
         var moved = await sessions.MoveItemAsync(itemId, by, ct);

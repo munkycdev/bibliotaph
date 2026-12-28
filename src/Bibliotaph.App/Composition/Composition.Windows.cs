@@ -31,7 +31,7 @@ static partial class Composition
         else services.AddSingleton<IConnectionSecrets, StorageSecretVault>();
         services.AddSingleton<ApiKeyVault>();
         services.AddSingleton<IApiKeyStore>(sp => sp.GetRequiredService<ApiKeyVault>());
-        // This PC's connection to bibliotaph.online. The key in Credential Manager belongs to the Windows account, not
+        // This PC's connection to bibliotaph.munkyc.dev. The key in Credential Manager belongs to the Windows account, not
         // the data root, so a smoke test, measurement or screenshot run keeps its own in memory: otherwise it would sync
         // its throwaway library into the user's web library as this PC.
         if (!everyday) services.AddSingleton<IWebLibraryKey, MemoryWebLibraryKey>();
@@ -47,9 +47,18 @@ static partial class Composition
         services.AddSingleton<ThemeService>();
         services.AddSingleton<IThemeService>(sp => sp.GetRequiredService<ThemeService>());
         services.AddSingleton<IFilePicker, WindowsFilePicker>();
-        services.AddSingleton<IUserPrompts, WpfUserPrompts>();
+        if (smokeTest)
+        {
+            services.AddSingleton<SmokeUserPrompts>();
+            services.AddSingleton<IUserPrompts>(sp => sp.GetRequiredService<SmokeUserPrompts>());
+        }
+        else
+        {
+            services.AddSingleton<IUserPrompts, WpfUserPrompts>();
+        }
         services.AddSingleton<IClipboard, WpfClipboard>();
         services.AddSingleton<IDesktopShell, WindowsDesktopShell>();
+        services.AddSingleton<IAudioOutput, WindowsAudioOutput>();
         if (smokeTest)
         {
             services.AddSingleton<IPasswordPrompt, SmokePasswordPrompt>();

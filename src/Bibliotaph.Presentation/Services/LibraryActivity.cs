@@ -159,7 +159,7 @@ public sealed partial class LibraryActivity : ObservableObject
     public bool HasOfflineFolders => OfflineText.Length > 0;
 
     /// <summary>
-    /// "bibliotaph.online can't be reached", under the status in the sidebar while this PC is connected to its web
+    /// "bibliotaph.munkyc.dev can't be reached", under the status in the sidebar while this PC is connected to its web
     /// library and can't reach it; empty otherwise. Lookups, sync and web books all wait on it, so it's said once here.
     /// </summary>
     [ObservableProperty]

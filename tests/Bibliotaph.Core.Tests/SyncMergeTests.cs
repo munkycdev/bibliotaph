@@ -173,6 +173,38 @@ public class SyncMergeTests
     }
 
     [Fact]
+    public async Task A_file_from_a_Bibliotaph_that_knows_less_says_nothing_of_the_fields_added_since()
+    {
+        const string records = """
+            "machine":"DESKTOP-1","machineId":"11111111-2222-3333-4444-555555555555","writtenUtc":"2026-01-01T00:00:09.0000000Z","records":[
+            {"key":"bi:00000000-0000-0000-0000-000000000001","fields":{
+              "label":{"value":"Rain","changedUtc":"2026-01-01T00:00:01.0000000Z"},
+              "playAs":{"value":null,"changedUtc":"2026-01-01T00:00:05.0000000Z"},
+              "volume":{"value":null,"changedUtc":"2026-01-01T00:00:05.0000000Z"}}},
+            {"key":"c:7f0c3a2e-5b1d-4c9a-8e2f-0a1b2c3d4e5f","fields":{"volume":{"value":"3","changedUtc":"2026-01-01T00:00:01.0000000Z"}}}]}
+            """;
+        var older = new MemoryStream(Encoding.UTF8.GetBytes("""{"format":"bibliotaph-sync","formatVersion":1,""" + records));
+        var current = new MemoryStream(Encoding.UTF8.GetBytes("""{"format":"bibliotaph-sync","formatVersion":1,"knows":2,""" + records));
+
+        var fromOlder = await SyncFile.ReadAsync(older, TestContext.Current.CancellationToken);
+        var fromCurrent = await SyncFile.ReadAsync(current, TestContext.Current.CancellationToken);
+
+        // The older app never had the fields, so its clearing of them isn't a change anyone made.
+        Assert.Equal(["label"], fromOlder.Records[0].Fields.Keys);
+        Assert.Equal(["volume"], fromOlder.Records[1].Fields.Keys);
+        Assert.Equal(["label", "playAs", "volume"], fromCurrent.Records[0].Fields.Keys.Order());
+    }
+
+    [Fact]
+    public async Task A_sync_file_says_how_much_its_writer_knows()
+    {
+        using var stream = new MemoryStream();
+        await SyncFile.WriteAsync(stream, "DESKTOP-1", Guid.NewGuid(), "0.4.0", At(9), [], TestContext.Current.CancellationToken);
+
+        Assert.Contains($"\"knows\": {SyncFile.Knows}", Encoding.UTF8.GetString(stream.ToArray()), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_sync_file_from_a_newer_Bibliotaph_or_something_else_is_refused()
     {
         var newer = new MemoryStream(Encoding.UTF8.GetBytes("""{"format":"bibliotaph-sync","formatVersion":99,"records":[]}"""));

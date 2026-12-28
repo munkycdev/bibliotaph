@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using AppKit;
+using Bibliotaph.Core;
 using Bibliotaph.Mac.Binding;
 using Bibliotaph.Presentation.Services;
 using Bibliotaph.Presentation.ViewModels;
@@ -10,10 +12,13 @@ namespace Bibliotaph.Mac.Views;
 /// <summary>
 /// A binder at the table: its pages in order down the side, by section, and the reader beside them showing the one
 /// chosen, with the previous and next item a click away. The binder's reader is the shared one, kept to the item.
+/// A sound in the list has a button of its own, so playing it leaves the page being read where it is, and a section
+/// that holds music or ambience plays it all as a scene.
 /// </summary>
 public sealed class BinderController(SessionReaderViewModel binder) : NSViewController
 {
     readonly Bindings _bindings = new();
+    Bindings _rowBindings = new();
 
     internal SessionReaderViewModel Binder => binder;
     NSTableView _table = null!;
@@ -53,7 +58,11 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
         backToItem.Image = NSImage.GetSystemSymbol("arrow.uturn.backward", null)!;
         backToItem.ImagePosition = NSCellImagePosition.ImageLeading;
         _bindings.Command(backToItem, binder.BackToItemCommand);
-        var notes = ItemNotes();
+        // How the sound in hand plays, over the notes on the item, each there only while it has something to show.
+        var under = NSStackView.FromViews([SoundPanel(), ItemNotes()]);
+        under.Orientation = NSUserInterfaceLayoutOrientation.Vertical;
+        under.Alignment = NSLayoutAttribute.Leading;
+        under.Spacing = 8;
 
         _table = new NSTableView { Style = NSTableViewStyle.SourceList, HeaderView = null!, UsesAutomaticRowHeights = true };
         _table.AddColumn(new NSTableColumn("item"));
@@ -63,7 +72,7 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
         var list = new NSScrollView { DocumentView = _table, HasVerticalScroller = true, DrawsBackground = false };
 
         var side = new NSView();
-        foreach (var view in new NSView[] { eyebrow, title, steps, backToItem, list, notes })
+        foreach (var view in new NSView[] { eyebrow, title, steps, backToItem, list, under })
         {
             view.TranslatesAutoresizingMaskIntoConstraints = false;
             side.AddSubview(view);
@@ -83,10 +92,10 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
             list.TopAnchor.ConstraintEqualTo(backToItem.BottomAnchor, 4),
             list.LeadingAnchor.ConstraintEqualTo(side.LeadingAnchor),
             list.TrailingAnchor.ConstraintEqualTo(side.TrailingAnchor),
-            notes.TopAnchor.ConstraintEqualTo(list.BottomAnchor, 6),
-            notes.LeadingAnchor.ConstraintEqualTo(side.LeadingAnchor, 14),
-            notes.TrailingAnchor.ConstraintEqualTo(side.TrailingAnchor, -10),
-            notes.BottomAnchor.ConstraintEqualTo(side.BottomAnchor, -10),
+            under.TopAnchor.ConstraintEqualTo(list.BottomAnchor, 6),
+            under.LeadingAnchor.ConstraintEqualTo(side.LeadingAnchor, 14),
+            under.TrailingAnchor.ConstraintEqualTo(side.TrailingAnchor, -10),
+            under.BottomAnchor.ConstraintEqualTo(side.BottomAnchor, -10),
             side.WidthAnchor.ConstraintEqualTo(260),
         ]);
 
@@ -144,9 +153,89 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
 
     void Reload()
     {
+        _rowBindings.Dispose();
+        _rowBindings = new Bindings();
         _rows = [.. binder.Rows];
         _table.ReloadData();
         SelectCurrent();
+        // A row is drawn once, so one whose sound starts, stops or changes its role is drawn again.
+        foreach (var row in _rows)
+        {
+            if (row is SessionItemRow { IsSound: true } item) Watch(item, [nameof(SessionItemRow.IsSounding), nameof(SessionItemRow.Sound)]);
+            else if (row is SessionSectionRow section) Watch(section, [nameof(SessionSectionRow.HasSound)]);
+        }
+    }
+
+    void Watch(INotifyPropertyChanged row, string[] properties)
+    {
+        void Changed(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is { } name && properties.Contains(name)) Bindings.OnMain(() => Redraw(row));
+        }
+        row.PropertyChanged += Changed;
+        _rowBindings.Add(() => row.PropertyChanged -= Changed);
+    }
+
+    void Redraw(object row)
+    {
+        var index = _rows.IndexOf(row);
+        if (index < 0) return;
+        _table.ReloadData(NSIndexSet.FromIndex(index), NSIndexSet.FromIndex(0));
+        _table.NoteHeightOfRowsWithIndexesChanged(NSIndexSet.FromIndex(index));
+    }
+
+    /// <summary>
+    /// How the sound in hand plays in this binder, and how loud: Play As for a track, whose role can be chosen, and
+    /// Volume for any sound. Saved as they change.
+    /// </summary>
+    NSStackView SoundPanel()
+    {
+        var playAs = NSSegmentedControl.FromLabels(["Music", "Ambience", "One-Shot"], NSSegmentSwitchTracking.SelectOne, () => { });
+        playAs.ControlSize = NSControlSize.Small;
+        playAs.SetToolTip("Plays in the player, with the binder's other music after it", 0);
+        playAs.SetToolTip("Loops under the music until you fade it out", 1);
+        playAs.SetToolTip("Plays once over everything else", 2);
+        playAs.Activated += (_, _) =>
+        {
+            if (binder.CurrentSound is not { } sound) return;
+            if (playAs.SelectedSegment == 1) sound.PlaysAsAmbience = true;
+            else if (playAs.SelectedSegment == 2) sound.PlaysOnce = true;
+            else sound.PlaysAsMusic = true;
+        };
+        var playAsRow = NSStackView.FromViews([Caption("Play As"), playAs]);
+        playAsRow.Spacing = 8;
+        var volume = NSSlider.FromValue(100, 0, 100, () => { });
+        volume.ControlSize = NSControlSize.Small;
+        volume.ToolTip = "How loud it plays in this binder";
+        volume.WidthAnchor.ConstraintEqualTo(150).Active = true;
+        volume.Activated += (_, _) =>
+        {
+            if (binder.CurrentSound is { } sound) sound.SoundVolume = volume.DoubleValue;
+        };
+        var volumeRow = NSStackView.FromViews([Caption("Volume"), volume]);
+        volumeRow.Spacing = 8;
+        var panel = NSStackView.FromViews([playAsRow, volumeRow]);
+        panel.Orientation = NSUserInterfaceLayoutOrientation.Vertical;
+        panel.Alignment = NSLayoutAttribute.Leading;
+        panel.Spacing = 6;
+        _bindings.Property(binder, nameof(SessionReaderViewModel.CurrentSound), () =>
+        {
+            var sound = binder.CurrentSound;
+            panel.Hidden = sound is null;
+            if (sound is null) return;
+            playAsRow.Hidden = !sound.CanChooseSound;
+            playAs.SelectedSegment = sound.Sound switch { SoundRole.Ambience => 1, SoundRole.OneShot => 2, _ => 0 };
+            volume.DoubleValue = sound.SoundVolume;
+        });
+        return panel;
+
+        static NSTextField Caption(string text)
+        {
+            var label = NSTextField.CreateLabel(text);
+            label.Font = NSFont.SystemFontOfSize(11)!;
+            label.TextColor = NSColor.SecondaryLabel;
+            return label;
+        }
     }
 
     void SelectCurrent()
@@ -240,7 +329,11 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _bindings.Dispose();
+        if (disposing)
+        {
+            _bindings.Dispose();
+            _rowBindings.Dispose();
+        }
         base.Dispose(disposing);
     }
 
@@ -251,7 +344,15 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
 
         public override NSView GetViewForItem(NSTableView tableView, NSTableColumn tableColumn, nint row)
         {
-            if (owner._rows[(int)row] is SessionSectionRow section) return Text(section.Name, NSFont.SystemFontOfSize(11, NSFontWeight.Semibold)!, NSColor.SecondaryLabel);
+            if (owner._rows[(int)row] is SessionSectionRow section)
+            {
+                var name = Text(section.Name, NSFont.SystemFontOfSize(11, NSFontWeight.Semibold)!, NSColor.SecondaryLabel);
+                if (!section.HasSound) return name;
+                // Play this section's sound: its music and ambience take over from what's playing.
+                var playSection = NowPlayingItem.Symbol("play.circle", "Play This Section's Sound");
+                playSection.Activated += (_, _) => owner.Binder.PlaySectionCommand.Execute(section);
+                return Beside(name, playSection);
+            }
             if (owner._rows[(int)row] is not SessionItemRow item) return new NSView();
             var heading = Text($"{item.Number}  {item.Heading}", NSFont.SystemFontOfSize(12, NSFontWeight.Medium)!, item.IsDimmed ? NSColor.TertiaryLabel : NSColor.Label);
             var where = Text(item.Reason ?? item.Where, NSFont.SystemFontOfSize(11)!, item.HasReason ? NSColor.SystemOrange : NSColor.SecondaryLabel);
@@ -260,7 +361,29 @@ public sealed class BinderController(SessionReaderViewModel binder) : NSViewCont
             stack.Alignment = NSLayoutAttribute.Leading;
             stack.Spacing = 1;
             stack.EdgeInsets = new NSEdgeInsets(4, 4, 4, 4);
-            return stack;
+            if (item.Sound is not { } role) return stack;
+            // A sound: how it plays, and its own button, which is how it stops while it sounds.
+            stack.AddArrangedSubview(Text(item.IsSounding ? $"{item.SoundName} · playing" : item.SoundName, NSFont.SystemFontOfSize(11)!,
+                item.IsSounding ? NSColor.ControlAccent : NSColor.SecondaryLabel));
+            var symbol = !item.IsSounding ? "play.fill" : role == SoundRole.Music ? "pause.fill" : "xmark";
+            var play = NowPlayingItem.Symbol(symbol, item.SoundAction);
+            play.Enabled = item.CanOpen;
+            play.Activated += (_, _) => owner.Binder.PlaySoundCommand.Execute(item);
+            return Beside(stack, play);
+        }
+
+        /// <summary>A row's text with its button at the trailing edge, the text giving way first.</summary>
+        static NSStackView Beside(NSView text, NSButton button)
+        {
+            text.SetContentHuggingPriorityForOrientation(1, NSLayoutConstraintOrientation.Horizontal);
+            text.SetContentCompressionResistancePriority(250, NSLayoutConstraintOrientation.Horizontal);
+            button.SetContentHuggingPriorityForOrientation(750, NSLayoutConstraintOrientation.Horizontal);
+            var row = NSStackView.FromViews([text, button]);
+            row.Orientation = NSUserInterfaceLayoutOrientation.Horizontal;
+            row.Alignment = NSLayoutAttribute.CenterY;
+            row.Spacing = 4;
+            row.EdgeInsets = new NSEdgeInsets(0, 0, 0, 6);
+            return row;
         }
 
         public override bool IsGroupRow(NSTableView tableView, nint row) => owner._rows[(int)row] is SessionSectionRow;

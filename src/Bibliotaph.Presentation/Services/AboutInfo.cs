@@ -44,7 +44,7 @@ public sealed record AboutInfo(string Version, string? Commit, string Runtime, s
         return (informational[..plus], commit.Length == 0 ? null : commit[..Math.Min(7, commit.Length)]);
     }
 
-    // The worker binds PDFium through PDFiumCore, whose version is the PDFium build it wraps (156.0.8076).
+    // The worker binds PDFium through PDFiumCore, whose version is the PDFium build it wraps (157.0.8100).
     static string? PdfiumVersion()
     {
         try

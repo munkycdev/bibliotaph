@@ -149,7 +149,7 @@ export class BookCache {
         if (!this.url) throw new LinkError();
       }
       try {
-        // A link through bibliotaph.online reads only with this user's own sign-in; a provider's link gets no cookie.
+        // A link through bibliotaph.munkyc.dev reads only with this user's own sign-in; a provider's link gets no cookie.
         const response = await fetch(this.url, { headers: { range: `bytes=${start}-${end}` }, credentials: 'same-origin' });
         if (response.status === 206) return new Uint8Array(await response.arrayBuffer());
         await response.body?.cancel();

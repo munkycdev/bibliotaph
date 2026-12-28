@@ -30,7 +30,7 @@ public sealed class GoogleBooksCatalogue(HttpClient http, string apiKey, TimePro
         client.Timeout = TimeSpan.FromSeconds(30);
         var version = typeof(GoogleBooksCatalogue).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Bibliotaph", version));
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://bibliotaph.online)"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://bibliotaph.munkyc.dev)"));
         return client;
     }
 
