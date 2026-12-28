@@ -22,6 +22,10 @@ public sealed class ReaderClient(ApiHttp http)
     public Task<ReaderLink> ReaderLinkAsync(long documentId, CancellationToken ct = default) =>
         http.SendAsync<ReaderLink>(HttpMethod.Get, $"{Document(documentId)}/link", null, ct);
 
+    /// <summary>The files favorites and binders need, for a browser that keeps them offline.</summary>
+    public Task<List<OfflineBook>> OfflineBooksAsync(CancellationToken ct = default) =>
+        http.SendAsync<List<OfflineBook>>(HttpMethod.Get, "api/library/offline-books", null, ct);
+
     /// <summary>A track's or an album's tracks for the player, from <paramref name="documentId"/> in an album.</summary>
     public Task<PlayerTracks> TracksAsync(long entryId, long? documentId, CancellationToken ct = default) =>
         http.SendAsync<PlayerTracks>(HttpMethod.Get,
