@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A newer PDF engine.** Bibliotaph reads PDFs with the PDFium from Chrome 162 instead of Chrome 157, which brings
+  fixes Chrome has made since October for flaws a damaged or hostile PDF could use. On Windows, the Mac and the web.
+
 ## 1.7 · 28 November 2026
 
 New in 1.7.1515 (27 December 2026):

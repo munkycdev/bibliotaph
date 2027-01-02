@@ -25,7 +25,7 @@
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
     <!-- Audio tags and durations (MIT), read only; it brings Ude.NetStandard (LGPL-2.1 of its three licences) for text encodings. -->
     <PackageVersion Include="z440.atl.core" Version="7.23.0" />
-    <PackageVersion Include="PDFiumCore" Version="157.0.8100" />
+    <PackageVersion Include="PDFiumCore" Version="162.0.8244.1" />
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
