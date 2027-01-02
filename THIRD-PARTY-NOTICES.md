@@ -46,8 +46,9 @@ made with the font.
 | Windows SDK projection for .NET (`Microsoft.Windows.SDK.NET.dll`, with C#/WinRT's `WinRT.Runtime.dll`, MIT), used by the PDF worker for Windows' text recognition | Windows SDK licence terms; shipped under the GPL section 7 additional permission in `LICENSE-EXCEPTION.md` | https://aka.ms/WinSDKProjectURL |
 
 **PDFium's bundled libraries.** The PDFium binary includes code from libraries such as FreeType, libjpeg-turbo,
-libpng, zlib, OpenJPEG, Little CMS and Abseil. Each pdfium-binaries release ships a `LICENSE` file with all of
-their notices. FreeType is used under the FreeType License, which asks for this credit in the documentation:
+zlib, Brotli, OpenJPEG, Little CMS, Abseil and the Rust standard library. Each pdfium-binaries release ships a
+`LICENSE` file with all of their notices. FreeType is used under the FreeType License, which asks for this credit in
+the documentation:
 *Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.*
 
 **Full texts.** The app carries every text above in its `licenses\` folder, which the About popup reads:
